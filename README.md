@@ -2,6 +2,6 @@
 
 Задания и исходный код проектов по дням практики.
 
-| № | Задание | Проект |
-|---|---------|---------------------|
-| 01 | [Введение в 2D-разработку на Godot 4 и C#](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-01.html) | [Orbit · Godot 4.4.1 .NET](day-01/) |
+| № | Задание | Проект | Отчёт |
+|---|---------|--------|-------|
+| 01 | [Введение в 2D-разработку на Godot 4 и C#](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-01.html) | [Orbit · Godot 4.4.1 .NET](day-01/) | [День 1 со скриншотами](day-01/report.md) |
