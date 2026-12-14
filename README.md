@@ -4,3 +4,4 @@
 
 | № | Задание | Репозиторий проекта |
 |---|---------|---------------------|
+| 01 | [Введение в 2D-разработку на Godot 4 и C#](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-01.html) | — |
