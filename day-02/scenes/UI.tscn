@@ -1,0 +1,161 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Hud.cs" id="Hud"]
+[ext_resource type="Texture2D" path="res://assets/under.svg" id="under"]
+[ext_resource type="Texture2D" path="res://assets/fill.svg" id="fill"]
+[ext_resource type="Texture2D" path="res://assets/over.svg" id="over"]
+[ext_resource type="Texture2D" path="res://assets/left.svg" id="left"]
+[ext_resource type="Texture2D" path="res://assets/right.svg" id="right"]
+[ext_resource type="Texture2D" path="res://assets/up.svg" id="up"]
+[ext_resource type="Texture2D" path="res://assets/down.svg" id="down"]
+
+[sub_resource type="StyleBoxFlat" id="Base"]
+bg_color = Color(0.2118, 0.8667, 0.749, 1.0)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[sub_resource type="StyleBoxFlat" id="Hot"]
+bg_color = Color(0.6196, 0.9843, 0.8941, 1.0)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[sub_resource type="StyleBoxFlat" id="Muted"]
+bg_color = Color(0.1333, 0.2392, 0.3451, 1.0)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[node name="UI" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("Hud")
+
+
+[node name="Screen" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Strip" type="ColorRect" parent="Screen"]
+offset_left = 0
+offset_top = 0
+offset_right = 960
+offset_bottom = 72
+color = Color(0.0314, 0.0784, 0.1412, 0.9608)
+
+[node name="Top" type="HBoxContainer" parent="Screen"]
+offset_left = 24
+offset_top = 12
+offset_right = 936
+offset_bottom = 60
+theme_override_constants/separation = 24
+
+[node name="Vitals" type="VBoxContainer" parent="Screen/Top"]
+alignment = 1
+
+[node name="HP" type="Label" parent="Screen/Top/Vitals"]
+text = "HP"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.9333, 0.9804, 1.0, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bar" type="TextureProgressBar" parent="Screen/Top/Vitals"]
+custom_minimum_size = Vector2(180, 10)
+texture_under = ExtResource("under")
+texture_progress = ExtResource("fill")
+texture_over = ExtResource("over")
+
+[node name="Stats" type="Label" parent="Screen/Top"]
+size_flags_horizontal = 3
+text = ""
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.9333, 0.9804, 1.0, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Timer" type="Label" parent="Screen/Top"]
+custom_minimum_size = Vector2(120, 0)
+text = ""
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3098, 0.9176, 0.8275, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pause" type="Button" parent="Screen/Top"]
+custom_minimum_size = Vector2(96, 44)
+text = "Пауза"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.9333, 1.0, 1.0, 1.0)
+theme_override_colors/font_hover_color = Color(0.0353, 0.0902, 0.1686, 1.0)
+theme_override_styles/normal = SubResource("Muted")
+theme_override_styles/hover = SubResource("Hot")
+theme_override_styles/pressed = SubResource("Muted")
+
+[node name="left" type="TouchScreenButton" parent="Screen"]
+position = Vector2(26, 523)
+texture_normal = ExtResource("left")
+action = "ui_left"
+passby_press = true
+visibility_mode = 1
+
+[node name="right" type="TouchScreenButton" parent="Screen"]
+position = Vector2(142, 523)
+texture_normal = ExtResource("right")
+action = "ui_right"
+passby_press = true
+visibility_mode = 1
+
+[node name="up" type="TouchScreenButton" parent="Screen"]
+position = Vector2(84, 465)
+texture_normal = ExtResource("up")
+action = "ui_up"
+passby_press = true
+visibility_mode = 1
+
+[node name="down" type="TouchScreenButton" parent="Screen"]
+position = Vector2(84, 581)
+texture_normal = ExtResource("down")
+action = "ui_down"
+passby_press = true
+visibility_mode = 1
+
+[node name="Overlay" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+color = Color(0.0157, 0.0667, 0.1333, 0.9098)
+
+[node name="Title" type="Label" parent="Screen/Overlay"]
+offset_left = 0
+offset_top = 208
+offset_right = 960
+offset_bottom = 298
+text = "Пауза"
+theme_override_font_sizes/font_size = 54
+theme_override_colors/font_color = Color(0.9333, 0.9804, 1.0, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Resume" type="Button" parent="Screen/Overlay"]
+offset_left = 350
+offset_top = 335
+offset_right = 610
+offset_bottom = 393
+text = "Продолжить"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.0353, 0.0902, 0.1686, 1.0)
+theme_override_colors/font_hover_color = Color(0.0353, 0.0902, 0.1686, 1.0)
+theme_override_styles/normal = SubResource("Base")
+theme_override_styles/hover = SubResource("Hot")
+theme_override_styles/pressed = SubResource("Muted")

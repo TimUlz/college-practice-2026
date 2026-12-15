@@ -1,0 +1,326 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/deck.svg" id="deck"]
+[ext_resource type="Texture2D" path="res://assets/tile.svg" id="tile"]
+[ext_resource type="Texture2D" path="res://assets/chest.svg" id="chest"]
+[ext_resource type="Texture2D" path="res://assets/crate.svg" id="crate"]
+[ext_resource type="Script" path="res://scripts/Trap.cs" id="Trap"]
+[ext_resource type="Texture2D" path="res://assets/spikes.svg" id="spikes"]
+[ext_resource type="Texture2D" path="res://assets/acid.svg" id="acid"]
+[ext_resource type="Script" path="res://scripts/EnemyStanding.cs" id="EnemyStanding"]
+[ext_resource type="Texture2D" path="res://assets/guard.svg" id="guard"]
+[ext_resource type="Script" path="res://scripts/EnemyPatrol.cs" id="EnemyPatrol"]
+[ext_resource type="Texture2D" path="res://assets/patrol.svg" id="patrol"]
+[ext_resource type="Script" path="res://scripts/PickupItem.cs" id="PickupItem"]
+[ext_resource type="Texture2D" path="res://assets/coin.svg" id="coin"]
+[ext_resource type="Texture2D" path="res://assets/health.svg" id="health"]
+[ext_resource type="Texture2D" path="res://assets/shield.svg" id="shield"]
+[ext_resource type="Texture2D" path="res://assets/power.svg" id="power"]
+[ext_resource type="Texture2D" path="res://assets/speed.svg" id="speed"]
+[ext_resource type="Script" path="res://scripts/BulletPool.cs" id="BulletPool"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player.tscn"]
+[ext_resource type="PackedScene" path="res://scenes/UI.tscn" id="UI.tscn"]
+
+[sub_resource type="TileSetAtlasSource" id="atlas"]
+texture = ExtResource("tile")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+
+[sub_resource type="TileSet" id="tiles"]
+tile_size = Vector2i(32, 32)
+physics_layer_0/collision_layer = 1
+physics_layer_0/collision_mask = 0
+sources/0 = SubResource("atlas")
+
+[sub_resource type="CircleShape2D" id="range"]
+radius = 50
+
+[sub_resource type="Curve2D" id="route"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 340, 260, 0, 0, 0, 0, 780, 260)
+}
+point_count = 2
+
+[sub_resource type="RectangleShape2D" id="Chest"]
+size = Vector2(64, 48)
+
+[sub_resource type="RectangleShape2D" id="Crate"]
+size = Vector2(44, 44)
+
+[sub_resource type="RectangleShape2D" id="Spikes"]
+size = Vector2(80, 34)
+
+[sub_resource type="RectangleShape2D" id="Acid"]
+size = Vector2(70, 32)
+
+[sub_resource type="CircleShape2D" id="Guard"]
+radius = 21
+
+[sub_resource type="CircleShape2D" id="Patrol"]
+radius = 21
+
+[sub_resource type="CircleShape2D" id="Coin0"]
+radius = 17
+
+[sub_resource type="CircleShape2D" id="Coin1"]
+radius = 17
+
+[sub_resource type="CircleShape2D" id="Coin2"]
+radius = 17
+
+[sub_resource type="CircleShape2D" id="Coin3"]
+radius = 17
+
+[sub_resource type="CircleShape2D" id="Coin4"]
+radius = 17
+
+[sub_resource type="CircleShape2D" id="Health5"]
+radius = 17
+
+[sub_resource type="CircleShape2D" id="Shield6"]
+radius = 17
+
+[sub_resource type="CircleShape2D" id="Power7"]
+radius = 17
+
+[sub_resource type="CircleShape2D" id="Speed8"]
+radius = 17
+
+[node name="Main" type="Node2D"]
+
+
+[node name="Deck" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("deck")
+
+[node name="Walls" type="TileMapLayer" parent="."]
+tile_set = SubResource("tiles")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAAABEAAAAAAAAAAAAAABIAAAAAAAAAAAAAABMAAAAAAAAAAAAAABQAAAAAAAAAAAAAABUAAAAAAAAAAAAAABYAAAAAAAAAAAAAABcAAAAAAAAAAAABAAAAAAAAAAAAAAABAAIAAAAAAAAAAAABABcAAAAAAAAAAAACAAAAAAAAAAAAAAACAAIAAAAAAAAAAAACABcAAAAAAAAAAAADAAAAAAAAAAAAAAADAAIAAAAAAAAAAAADABcAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAAIAAAAAAAAAAAAEABcAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAAIAAAAAAAAAAAAFABcAAAAAAAAAAAAGAAAAAAAAAAAAAAAGAAIAAAAAAAAAAAAGABcAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAAIAAAAAAAAAAAAHABcAAAAAAAAAAAAIAAAAAAAAAAAAAAAIAAIAAAAAAAAAAAAIAAgAAAAAAAAAAAAIAAkAAAAAAAAAAAAIAAoAAAAAAAAAAAAIAA4AAAAAAAAAAAAIAA8AAAAAAAAAAAAIABAAAAAAAAAAAAAIABcAAAAAAAAAAAAJAAAAAAAAAAAAAAAJAAIAAAAAAAAAAAAJABcAAAAAAAAAAAAKAAAAAAAAAAAAAAAKAAIAAAAAAAAAAAAKABcAAAAAAAAAAAALAAAAAAAAAAAAAAALAAIAAAAAAAAAAAALABcAAAAAAAAAAAAMAAAAAAAAAAAAAAAMAAIAAAAAAAAAAAAMAAUAAAAAAAAAAAAMABIAAAAAAAAAAAAMABcAAAAAAAAAAAANAAAAAAAAAAAAAAANAAIAAAAAAAAAAAANAAUAAAAAAAAAAAANABIAAAAAAAAAAAANABcAAAAAAAAAAAAOAAAAAAAAAAAAAAAOAAIAAAAAAAAAAAAOAAUAAAAAAAAAAAAOABIAAAAAAAAAAAAOABcAAAAAAAAAAAAPAAAAAAAAAAAAAAAPAAIAAAAAAAAAAAAPABcAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAIAAAAAAAAAAAAQABcAAAAAAAAAAAARAAAAAAAAAAAAAAARAAIAAAAAAAAAAAARABcAAAAAAAAAAAASAAAAAAAAAAAAAAASAAIAAAAAAAAAAAASABcAAAAAAAAAAAATAAAAAAAAAAAAAAATAAIAAAAAAAAAAAATABcAAAAAAAAAAAAUAAAAAAAAAAAAAAAUAAIAAAAAAAAAAAAUAAUAAAAAAAAAAAAUABIAAAAAAAAAAAAUABcAAAAAAAAAAAAVAAAAAAAAAAAAAAAVAAIAAAAAAAAAAAAVAAUAAAAAAAAAAAAVABIAAAAAAAAAAAAVABcAAAAAAAAAAAAWAAAAAAAAAAAAAAAWAAIAAAAAAAAAAAAWAAUAAAAAAAAAAAAWABIAAAAAAAAAAAAWABcAAAAAAAAAAAAXAAAAAAAAAAAAAAAXAAIAAAAAAAAAAAAXABcAAAAAAAAAAAAYAAAAAAAAAAAAAAAYAAIAAAAAAAAAAAAYABcAAAAAAAAAAAAZAAAAAAAAAAAAAAAZAAIAAAAAAAAAAAAZABcAAAAAAAAAAAAaAAAAAAAAAAAAAAAaAAIAAAAAAAAAAAAaAAgAAAAAAAAAAAAaAAkAAAAAAAAAAAAaAAoAAAAAAAAAAAAaAA4AAAAAAAAAAAAaAA8AAAAAAAAAAAAaABAAAAAAAAAAAAAaABcAAAAAAAAAAAAbAAAAAAAAAAAAAAAbAAIAAAAAAAAAAAAbABcAAAAAAAAAAAAcAAAAAAAAAAAAAAAcAAIAAAAAAAAAAAAcABcAAAAAAAAAAAAdAAAAAAAAAAAAAAAdAAIAAAAAAAAAAAAdABcAAAAAAAAAAAAeAAAAAAAAAAAAAAAeAAIAAAAAAAAAAAAeABcAAAAAAAAAAAAfAAAAAAAAAAAAAAAfAAIAAAAAAAAAAAAfABcAAAAAAAAAAAAgAAAAAAAAAAAAAAAgAAIAAAAAAAAAAAAgABcAAAAAAAAAAAAhAAAAAAAAAAAAAAAhAAIAAAAAAAAAAAAhABcAAAAAAAAAAAAiAAAAAAAAAAAAAAAiAAEAAAAAAAAAAAAiAAIAAAAAAAAAAAAiAAMAAAAAAAAAAAAiAAQAAAAAAAAAAAAiAAUAAAAAAAAAAAAiAAYAAAAAAAAAAAAiAAcAAAAAAAAAAAAiAAgAAAAAAAAAAAAiAAkAAAAAAAAAAAAiAAoAAAAAAAAAAAAiAAsAAAAAAAAAAAAiAAwAAAAAAAAAAAAiAA0AAAAAAAAAAAAiAA4AAAAAAAAAAAAiAA8AAAAAAAAAAAAiABAAAAAAAAAAAAAiABEAAAAAAAAAAAAiABIAAAAAAAAAAAAiABMAAAAAAAAAAAAiABQAAAAAAAAAAAAiABUAAAAAAAAAAAAiABYAAAAAAAAAAAAiABcAAAAAAAAAAAA=")
+
+[node name="Chest" type="StaticBody2D" parent="."]
+position = Vector2(560, 510)
+collision_layer = 1
+collision_mask = 0
+
+
+[node name="Sprite2D" type="Sprite2D" parent="Chest"]
+texture = ExtResource("chest")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Chest"]
+shape = SubResource("Chest")
+
+[node name="Crate" type="RigidBody2D" parent="."]
+position = Vector2(410, 480)
+collision_layer = 1
+collision_mask = 3
+gravity_scale = 0.0
+linear_damp = 4.0
+lock_rotation = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Crate"]
+texture = ExtResource("crate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Crate"]
+shape = SubResource("Crate")
+
+[node name="Spikes" type="Area2D" parent="."]
+position = Vector2(725, 460)
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("Trap")
+
+
+[node name="Sprite2D" type="Sprite2D" parent="Spikes"]
+texture = ExtResource("spikes")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spikes"]
+shape = SubResource("Spikes")
+
+[node name="Acid" type="Area2D" parent="."]
+position = Vector2(360, 370)
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("Trap")
+Acid = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Acid"]
+texture = ExtResource("acid")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Acid"]
+shape = SubResource("Acid")
+
+[node name="Guard" type="CharacterBody2D" parent="."]
+position = Vector2(885, 385)
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("EnemyStanding")
+
+
+[node name="Sprite2D" type="Sprite2D" parent="Guard"]
+texture = ExtResource("guard")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Guard"]
+shape = SubResource("Guard")
+
+[node name="AttackZone" type="Area2D" parent="Guard"]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Guard/AttackZone"]
+shape = SubResource("range")
+
+[node name="Route" type="Path2D" parent="."]
+curve = SubResource("route")
+
+[node name="Follow" type="PathFollow2D" parent="Route"]
+rotates = false
+loop = false
+
+[node name="Patrol" type="CharacterBody2D" parent="Route/Follow"]
+position = Vector2(0, 0)
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("EnemyPatrol")
+
+
+[node name="Sprite2D" type="Sprite2D" parent="Route/Follow/Patrol"]
+texture = ExtResource("patrol")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Route/Follow/Patrol"]
+shape = SubResource("Patrol")
+
+[node name="AttackZone" type="Area2D" parent="Route/Follow/Patrol"]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Route/Follow/Patrol/AttackZone"]
+shape = SubResource("range")
+
+[node name="Coin0" type="Area2D" parent="."]
+position = Vector2(635, 384)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "coin"
+
+[node name="Sprite2D" type="Sprite2D" parent="Coin0"]
+texture = ExtResource("coin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Coin0"]
+shape = SubResource("Coin0")
+
+[node name="Coin1" type="Area2D" parent="."]
+position = Vector2(460, 315)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "coin"
+
+[node name="Sprite2D" type="Sprite2D" parent="Coin1"]
+texture = ExtResource("coin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Coin1"]
+shape = SubResource("Coin1")
+
+[node name="Coin2" type="Area2D" parent="."]
+position = Vector2(560, 185)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "coin"
+
+[node name="Sprite2D" type="Sprite2D" parent="Coin2"]
+texture = ExtResource("coin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Coin2"]
+shape = SubResource("Coin2")
+
+[node name="Coin3" type="Area2D" parent="."]
+position = Vector2(935, 215)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "coin"
+
+[node name="Sprite2D" type="Sprite2D" parent="Coin3"]
+texture = ExtResource("coin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Coin3"]
+shape = SubResource("Coin3")
+
+[node name="Coin4" type="Area2D" parent="."]
+position = Vector2(175, 470)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "coin"
+
+[node name="Sprite2D" type="Sprite2D" parent="Coin4"]
+texture = ExtResource("coin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Coin4"]
+shape = SubResource("Coin4")
+
+[node name="Health5" type="Area2D" parent="."]
+position = Vector2(710, 330)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "health"
+
+[node name="Sprite2D" type="Sprite2D" parent="Health5"]
+texture = ExtResource("health")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Health5"]
+shape = SubResource("Health5")
+
+[node name="Shield6" type="Area2D" parent="."]
+position = Vector2(450, 395)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "shield"
+
+[node name="Sprite2D" type="Sprite2D" parent="Shield6"]
+texture = ExtResource("shield")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Shield6"]
+shape = SubResource("Shield6")
+
+[node name="Power7" type="Area2D" parent="."]
+position = Vector2(760, 545)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "power"
+
+[node name="Sprite2D" type="Sprite2D" parent="Power7"]
+texture = ExtResource("power")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Power7"]
+shape = SubResource("Power7")
+
+[node name="Speed8" type="Area2D" parent="."]
+position = Vector2(560, 310)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("PickupItem")
+ItemType = "speed"
+
+[node name="Sprite2D" type="Sprite2D" parent="Speed8"]
+texture = ExtResource("speed")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Speed8"]
+shape = SubResource("Speed8")
+
+[node name="BulletPool" type="Node2D" parent="."]
+script = ExtResource("BulletPool")
+
+
+[node name="Player" instance=ExtResource("player.tscn") parent="."]
+position = Vector2(560, 384)
+
+
+[node name="UI" instance=ExtResource("UI.tscn") parent="."]
+

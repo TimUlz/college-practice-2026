@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Menu.cs" id="Menu"]
+[ext_resource type="Texture2D" path="res://assets/deck.svg" id="deck"]
+
+[sub_resource type="StyleBoxFlat" id="Base"]
+bg_color = Color(0.2118, 0.8667, 0.749, 1.0)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[sub_resource type="StyleBoxFlat" id="Hot"]
+bg_color = Color(0.6196, 0.9843, 0.8941, 1.0)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[sub_resource type="StyleBoxFlat" id="Muted"]
+bg_color = Color(0.1333, 0.2392, 0.3451, 1.0)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[node name="GameOver" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("Menu")
+
+
+[node name="Deck" type="Sprite2D" parent="."]
+position = Vector2(480, 320)
+texture = ExtResource("deck")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0275, 0.0824, 0.1608, 0.651)
+
+[node name="Tag" type="Label" parent="."]
+offset_left = 0
+offset_top = 87
+offset_right = 960
+offset_bottom = 127
+text = "O R B I T   /   0 2       •       О Р Б И Т А Л Ь Н А Я   С Т А Н Ц И Я"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.3725, 0.902, 0.8157, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="."]
+offset_left = 0
+offset_top = 136
+offset_right = 960
+offset_bottom = 248
+text = "Игра окончена"
+theme_override_font_sizes/font_size = 72
+theme_override_colors/font_color = Color(0.9333, 0.9804, 1.0, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Result" type="Label" parent="."]
+offset_left = 0
+offset_top = 259
+offset_right = 960
+offset_bottom = 303
+text = "Подсчёт очков"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9333, 0.9804, 1.0, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Start" type="Button" parent="."]
+offset_left = 344
+offset_top = 346
+offset_right = 616
+offset_bottom = 404
+text = "Повторить"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.0353, 0.0902, 0.1686, 1.0)
+theme_override_colors/font_hover_color = Color(0.0353, 0.0902, 0.1686, 1.0)
+theme_override_styles/normal = SubResource("Base")
+theme_override_styles/hover = SubResource("Hot")
+theme_override_styles/pressed = SubResource("Muted")
+
+[node name="Back" type="Button" parent="."]
+offset_left = 344
+offset_top = 420
+offset_right = 616
+offset_bottom = 472
+text = "Главное меню"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.9333, 1.0, 1.0, 1.0)
+theme_override_colors/font_hover_color = Color(0.0353, 0.0902, 0.1686, 1.0)
+theme_override_styles/normal = SubResource("Muted")
+theme_override_styles/hover = SubResource("Hot")
+theme_override_styles/pressed = SubResource("Muted")
+
+[node name="Keys" type="Label" parent="."]
+offset_left = 0
+offset_top = 545
+offset_right = 960
+offset_bottom = 585
+text = "WASD  /  Стрелки     •     Движение                     Esc     •     Пауза"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.6, 0.7176, 0.8157, 1.0)
+horizontal_alignment = 1
+vertical_alignment = 1
