@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.4",
+  "Modules": [
+    {"Name":"PaperPractice","Type":"Runtime","LoadingPhase":"Default"},
+    {"Name":"PaperTools","Type":"Editor","LoadingPhase":"Default"}
+  ],
+  "Plugins": [
+    {"Name":"Paper2D","Enabled":true},
+    {"Name":"EnhancedInput","Enabled":true}
+  ]
+}
