@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Modules": [
+    {"Name":"PaperPractice","Type":"Runtime","LoadingPhase":"Default"},
+    {"Name":"PaperTools","Type":"Editor","LoadingPhase":"Default"}
+  ],
+  "Plugins": [
+    {"Name":"Niagara","Enabled":true},
+    {"Name":"Paper2D","Enabled":true},
+    {"Name":"EnhancedInput","Enabled":true}
+  ]
+}
