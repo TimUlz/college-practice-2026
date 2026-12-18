@@ -1,0 +1,9 @@
+plugins {
+ id 'org.jetbrains.kotlin.jvm' version '2.1.20' apply false
+ id 'io.github.fourlastor.construo' version '1.7.1' apply false
+}
+subprojects {
+ apply plugin:'org.jetbrains.kotlin.jvm'
+ repositories { mavenCentral() }
+ kotlin { jvmToolchain(17) }
+}

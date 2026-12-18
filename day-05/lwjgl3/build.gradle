@@ -1,0 +1,30 @@
+import io.github.fourlastor.construo.Target
+apply plugin:'application'
+apply plugin:'io.github.fourlastor.construo'
+application { mainClass='night.DesktopKt' }
+dependencies {
+ implementation project(':core')
+ implementation 'com.badlogicgames.gdx:gdx-backend-lwjgl3:1.14.0'
+ runtimeOnly 'com.badlogicgames.gdx:gdx-platform:1.14.0:natives-desktop'
+ runtimeOnly 'com.badlogicgames.gdx:gdx-box2d-platform:1.14.0:natives-desktop'
+}
+run { if(System.getProperty('os.name').contains('Mac')) jvmArgs '-XstartOnFirstThread' }
+jar {
+ archiveFileName='DidiCelis.jar'
+ duplicatesStrategy=DuplicatesStrategy.EXCLUDE
+ manifest { attributes 'Main-Class':'night.DesktopKt','Multi-Release':'true' }
+ from { configurations.runtimeClasspath.collect { it.isDirectory()?it:zipTree(it) } }
+ exclude 'META-INF/*.RSA','META-INF/*.SF','META-INF/*.DSA','module-info.class'
+}
+construo {
+ jlink { guessModulesFromJar.set(false); modules.addAll("java.base","java.desktop","java.management","jdk.unsupported","jdk.zipfs","java.logging","java.prefs") }
+ name.set('didicelis')
+ humanName.set('Didi Celis')
+ targets.configure {
+  create('macM1',Target.MacOs) {
+   architecture.set(Target.Architecture.AARCH64)
+   jdkUrl.set('https://corretto.aws/downloads/latest/amazon-corretto-17-aarch64-macos-jdk.tar.gz')
+   identifier.set('ru.practice.didicelis')
+  }
+ }
+}

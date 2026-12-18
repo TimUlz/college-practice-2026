@@ -8,3 +8,4 @@
 | 02 | [Физика, враги и интерфейс](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-02.html) | [Orbit · Godot 4.5.1 .NET](day-02/) | [Отчёт за день 2](day-02/report.md) |
 | 03 | [Paper2D и Enhanced Input](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-03.html) | [PaperPractice · UE 5.4 и C++](day-03/) | [Отчёт за день 3](day-03/report.md) |
 | 04 | [Интерфейс, эффекты и сборка](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-04.html) | [Orbit · UE 5.9 и C++](day-04/) | [Отчёт за день 4](day-04/report.md) |
+| 05 | [Платформер на Kotlin и LibGDX](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-05.html) | [Didi Celis · Box2D](day-05/) · [JAR](day-05/dist/DidiCelis.jar) · [macOS](day-05/dist/DidiCelis-macOS-arm64.zip) | [Отчёт за день 5](day-05/report.md) · [Видео](day-05/DidiCelis.mp4) |

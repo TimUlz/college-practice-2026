@@ -1,0 +1,7 @@
+PASS checkpoint / backup / retirement / unknown version
+PASS 30/60/120/144 simulated input foundry 0 EXIT hp=72 steps=1350 parry=1
+PASS 30/60/120/144 simulated input foundry 1 WON hp=75 steps=1607 parry=0
+PASS 30/60/120/144 simulated input bow 0 EXIT hp=100 steps=1892 parry=0
+PASS 30/60/120/144 simulated input bow 1 WON hp=83 steps=1601 parry=0
+PASS 30/60/120/144 simulated input death 0 DEAD hp=0 steps=513 parry=0
+PASS 30 world restarts
