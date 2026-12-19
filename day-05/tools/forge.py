@@ -112,9 +112,15 @@ rect(1,7,22,9,gold);rect(10,6,13,12,bone);save('chest')
 for k in range(4):
  canvas(64,32)
  if k==0:
-  line((2,16),(22,16),'a86a41',4)
-  poly([(13,12),(55,9),(62,17),(50,22),(14,20)],'7cc1bf');line((15,20),(54,20),bone,2)
-  line((12,8),(12,23),gold,3)
+  line((2,16),(22,16),'592c35',4)
+  for i in range(2,16,3):line((i,14),(i+1,17),gold)
+  poly([(13,12),(45,12),(62,8),(57,17),(46,20),(14,20)],'264260')
+  poly([(14,13),(43,13),(62,8),(55,16),(46,18),(14,18)],'5a9eaf')
+  poly([(14,17),(47,16),(62,8),(56,17),(46,19),(14,19)],'c7ffff')
+  line((20,14),(45,14),'165167');line((20,15),(35,15),jade)
+  for i in (23,29,35):line((i,14),(i+2,17),bone)
+  line((12,8),(12,23),'873b28',4);line((13,8),(13,23),gold,2)
+  disk(13,16,4,ink);disk(13,16,3,gold);disk(13,16,2,'2b7178');disk(14,15,1,bone)
  if k==1:
   disk(30,16,15,gold);disk(30,16,12,steel);disk(30,16,8,'288280');disk(30,16,4,bone)
  if k==2:
@@ -158,23 +164,42 @@ for clip,count in clips.items():
     knee=pt(7*s+3,4+s*sin(q)*3);foot=pt(7*s-3,11+4*s*cos(q))
    if clip=='dead':foot=pt(4*s,17)
    limb([hip,knee,foot],'3e5267' if s==1 else '223149',5)
-   line(foot,(foot[0]+5,foot[1]),bone,2)
+   line(knee,foot,'162038',4)
+   line((knee[0]+2,knee[1]),(foot[0]+2,foot[1]-1),'758699' if s==1 else steel)
+   disk(*knee,2,'a7603b' if s==1 else steel)
+   line((foot[0]-1,foot[1]-1),(foot[0]+5,foot[1]-1),ink,3)
+   line((foot[0],foot[1]),(foot[0]+5,foot[1]),'d69357')
   limb([neck,pt(-6,-1+bob),pt(-7,3+bob)],steel,4)
-  for n in range(2):
+  # Tattered mantle, engraved brigandine and salt-glass visor
+  for n in range(4):
    prev=neck
-   for j in range(1,8):
-    u=pt(lean-2*j-(j if run else 0),-8+bob+sin(q+j*.63+n)*j*.5+j*(.45+n*.55))
-    line(prev,u,bone if n==0 else 'accfc7',2);prev=u
-  limb([hip,neck],'206d72',10)
-  line(pt(4,1+bob),pt(lean+4,-10+bob),jade,2)
-  line(pt(-5,1+bob),pt(6,1+bob),gold,3)
-  a,b=pt(lean-6,-6+bob);disk(a,b,5,ink);disk(a,b,4,gold);disk(a,b,2,dark)
+   for j in range(1,11):
+    u=pt(lean-j*(2.5 if run or strike else 1.87)+n,-9+bob+sin(q+j*.61+n*.22)*j*.32+j*((.31 if run else 1.17)+n*.32))
+    line(prev,u,['f69761','d84837','953043','481d3b'][n],2 if j>=8 else 4);prev=u
+  limb([hip,neck],'15445c',10)
+  line(pt(4,1+bob),pt(lean+4,-10+bob),'57c4bf',2)
+  for n in range(3):
+   line(pt(-4+n,-1-3*n+bob),pt(4+n,-3-3*n+bob),ink,2)
+   line(pt(-1+n,-1-3*n+bob),pt(4+n,-3-3*n+bob),'5ca6b7')
+  line(pt(-6,1+bob),pt(6,1+bob),'572736',3)
+  line(pt(-4,0+bob),pt(5,0+bob),gold)
+  disk(*pt(2,1+bob),1,bone)
+  a,b=pt(lean-6,-6+bob)
+  for z,c in [(6,ink),(5,'924336'),(4,'ed9253'),(3,'344360'),(2,'192338')]:disk(a,b,z,c)
+  line((a-2,b-4),(a+2,b-4),bone)
   a,b=pt(lean,-15+bob)
-  for j in range(6):
-   u,v=pt(lean-5-2*j,-17+bob+j+sin(q+j*.6)*j*.6);disk(u,v,3 if j<4 else 2,'201831')
-  disk(a,b,7,ink);disk(a,b-2,5,'2e243b');line((a-5,b-4),(a+2,b-6),'746277',2)
-  poly([pt(lean-1,-18+bob),pt(lean+7,-17+bob),pt(lean+5,-10+bob),pt(lean,-11+bob)],gold)
-  a,b=pt(lean+4,-15+bob);disk(a,b,3,'803c27');disk(a,b,2,'fff6c8');line((a+1,b),(a+5,b),bone)
+  disk(a,b,8,ink);disk(a,b-1,7,'22304c');disk(a,b-2,6,'43687a')
+  line((a-5,b-4),(a-1,b-7),'84c8c0',2)
+  line((a-2,b-7),(a+3,b-7),bone)
+  poly([(a-6,b-4),(a+7,b-5),(a+8,b),(a+5,b+5),(a-3,b+6)],'652832')
+  poly([(a-5,b-4),(a+7,b-5),(a+7,b-1),(a+5,b+4),(a-1,b+4)],'d07a3d')
+  line((a-3,b-3),(a+7,b-5),'ffe193')
+  poly([(a,b-2),(a+8,b-3),(a+6,b+1),(a+2,b+2)],ink)
+  line((a+3,b-1),(a+7,b-2),'8ffff0',2)
+  line((a+6,b-2),(a+8,b-2),'fffeda')
+  for j in range(3):line((a+1+j*2,b+2),(a+j*2,b+4),ink)
+  disk(a-5,b,3,ink);disk(a-5,b,2,'bb613a');disk(a-5,b,1,'ffce72')
+  line((a-7,b+5),(a+3,b+6),'81213a',3);line((a-5,b+4),(a+4,b+5),'ff8549')
   reach=8;sy=-4;ang=-25
   if run:reach=7-6*sin(q);sy=-3+4*sin(q)
   if strike:

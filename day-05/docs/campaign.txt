@@ -1,0 +1,15 @@
+Didi Celis · Tides | --qa --record --scenario=campaign --seed=18731
+STATE: frame, outcome, level, HP, simulation steps, parries
+PORTAL: inventory at departure. First FRAME on each level shows the starting equipment.
+FRAME: frame, seed, scenario, tick, action, animation, pose, viewport, hero X/Y, action age, freeze, steps, level, HP, flasks, gold, main/off/spare, rank, zone
+
+FRAME 0 18731 campaign 2 FREE fall 3 1280x720 198.30402 117.64 2 0 2 0 100 2 0 KNIFE GUARD MAUL 0 0
+STATE 47 EXIT 0 100 95 0
+FRAME 55 18731 campaign 2 FREE fall 3 1280x720 210.69598 117.64 2 0 2 1 100 2 0 KNIFE GUARD MAUL 0 1
+STATE 809 EXIT 1 62 1510 4
+PORTAL steps=1510 hp=62 Landing(seed=18731, coins=54, rank=0, flasks=2, main=KNIFE, off=GUARD, spare=MAUL, floor=1) gift=0
+FRAME 844 18731 campaign 4 FREE run 1 1280x720 211.12805 116.95918 4 0 4 2 100 2 54 KNIFE GUARD MAUL 1 2
+STATE 1720 EXIT 2 59 1755 2
+PORTAL steps=1755 hp=59 Landing(seed=18731, coins=90, rank=1, flasks=1, main=KNIFE, off=GUARD, spare=MAUL, floor=2) gift=0
+FRAME 1755 18731 campaign 4 FREE jump 0 1280x720 201.87201 115.24 4 0 4 3 100 2 90 KNIFE GUARD MAUL 2 3
+STATE 2544 WON 3 58 1581 5

@@ -62,15 +62,15 @@ class Game(val args:Array<String>):ApplicationAdapter(){
     val layout=GlyphLayout()
     val buttons=ArrayList<TextButton>()
     var carry=0
-    val harbour by lazy{Harbour(if(qa) java.nio.file.Path.of(dir,"test-profile") else java.nio.file.Path.of(System.getProperty("user.home"),".saltbell"))}
+    val harbour by lazy{Harbour(if(qa) java.nio.file.Path.of(dir,"test-profile") else java.nio.file.Path.of(System.getProperty("user.home"),".didicelis-tides"))}
     var landing:Landing?=null
     var notice=""
     fun checkpoint(value:Landing?){
         if(qa && !campaign)return
-        if(harbour.write(value)){landing=value;notice=if(value==null)"" else "Saved at the Belfry entrance"}
+        if(harbour.write(value)){landing=value;notice=if(value==null)"" else "Progress saved"}
         else notice="Save failed"
     }
-    val prefs by lazy{Gdx.app.getPreferences("SaltBell-1")}
+    val prefs by lazy{Gdx.app.getPreferences("DidiCelis-Tides-1")}
     override fun create(){
         Box2D.init()
         resources.load("salt.atlas",TextureAtlas::class.java)
@@ -101,7 +101,7 @@ class Game(val args:Array<String>):ApplicationAdapter(){
         if(!qa && "--play" !in args)open("title")
         Gdx.input.inputProcessor=InputMultiplexer(stage,object:InputAdapter(){
             override fun keyDown(key:Int):Boolean{
-                if(qa)return false
+                if(qa || pending!=null)return false
                 if(waiting>=0){bind(key);return true}
                 if(menu!=""){
                     when(key){
@@ -144,9 +144,9 @@ class Game(val args:Array<String>):ApplicationAdapter(){
     }
     fun open(name:String){
         menu=name;stage.clear();buttons.clear();keys.clear();taps.clear();pad.clear();elapsed=0.0
-        if(name=="")return
+        if(name=="" || name=="crossing")return
         val names=when(name){
-            "title"->(if(landing!=null)listOf("Continue   /   Belfry") else emptyList())+listOf("Cleaver & Buckler","Bow & Maul","Settings","Quit")
+            "title"->(if(landing!=null)listOf("Continue   /   Tide gate") else emptyList())+listOf("Cleaver & Buckler","Bow & Maul","Settings","Quit")
             "pause"->listOf("Resume","Retry","Settings","Quit")
             "options"->listOf("Volume   ${(volume*100).roundToInt()}%","Screen shake   "+if(scene.shakeEnabled)"On" else "Off","Effects   "+if(scene.extras)"On" else "Off","Controls","Back")
             "controls"->actions.mapIndexed{i,a->if(waiting==i)"Press a letter" else "$a     /     ${keyName(i)}"}+"Back"
@@ -165,8 +165,15 @@ class Game(val args:Array<String>):ApplicationAdapter(){
         select(0)
     }
     var back=""
+    var fade=0f
+    var pending:Landing?=null
+    fun cross(next:Landing){
+        pending=next
+        open("crossing")
+        fade=0f
+    }
     fun arrive(snapshot:Landing){
-        seed=snapshot.seed;carry=snapshot.coins;start(1);snapshot.equip(run)
+        seed=snapshot.seed;carry=snapshot.coins;start(snapshot.floor);snapshot.equip(run)
         check(run.hp==100 && Landing(run)==snapshot)
     }
     fun retry(){
@@ -179,7 +186,7 @@ class Game(val args:Array<String>):ApplicationAdapter(){
         val resume=if(menu=="title")landing else null
         if(resume!=null && i==0){
             initialBow=resume.main==Gear.BOW || resume.off==Gear.MAUL;arrive(resume)
-            notice="Saved at the Belfry entrance";return
+            notice="Progress saved";return
         }
         val index=if(resume!=null)i-1 else i
         if((menu=="title" && index in 0..1 || menu=="pause" && index==1) && landing!=null)checkpoint(null)
@@ -205,7 +212,8 @@ class Game(val args:Array<String>):ApplicationAdapter(){
                 val before=Landing(run)
                 val next=before.gift(i)
                 println("PORTAL steps=${run.steps} hp=${run.hp} $before gift=$i")
-                arrive(next);checkpoint(next)
+                if(qa && !campaign)arrive(next) else cross(next)
+                checkpoint(next)
                 if(qa && campaign)check(harbour.read()==next)
                 println("ARRIVE steps=${run.steps} hp=${run.hp} ${Landing(run)}")
             }
@@ -227,7 +235,28 @@ class Game(val args:Array<String>):ApplicationAdapter(){
         font.draw(b,s,if(center)x-layout.width/2 else x.toFloat(),y.toFloat())
         font.data.setScale(1f)
     }
-    val rooms get()=if(run.level==1)listOf("Gate","Arcade","Cistern","Forge","Hoist","Belfry") else listOf("Docks","Gallery","Shaft","Market","Lift","Heart")
+    fun chart(r:Run,large:Boolean){
+        val land=r.land
+        val sc=if(large)min(900f/land.width,278f/(land.upper-land.lower+4)) else min(208f/land.width,72f/(land.upper-land.lower+4))
+        val cx=if(large)640f else 1145f
+        val cy=if(large)393f else 615f
+        fun xx(x:Float)=cx+(x-land.width*.5f)*sc
+        fun yy(y:Float)=cy+(y-(land.lower+land.upper)*.5f)*sc
+        for(g in r.ground)if(g.intact && !(r.level==0 && g===r.lift)){
+            scene.rect(xx(g.start),yy(g.top),max(2f,(g.end-g.start)*sc),if(large)4f else 1.8f,
+                when(g.type){Surface.STONE->linen;Surface.CRACK->copper;Surface.LIFT->foam;else->Color.LIGHT_GRAY})
+        }
+        for(line in land.ropes)scene.rect(xx(line.x),yy(line.base),2f,(line.top-line.base)*sc,copper)
+        val z=if(large)8f else 4f
+        fun dot(a:Pin,c:Color){scene.rect(xx(a.x)-z/2,yy(a.y)+2,z,z,c)}
+        land.seals.forEachIndexed{i,p->if(r.seals and (1 shl i)==0)dot(p,foam)}
+        dot(land.gate,if(r.unlocked && r.boss.hp>0)danger else copper)
+        if(large){
+            if(!r.chest)dot(land.treasure,Color.GOLD)
+            if(r.level>0 && !r.traded)dot(land.shop,Color.ORANGE)
+        }
+        scene.rect(xx(r.x)-z*.55f,yy(r.y)-z*.2f,z*1.25f,z*1.25f,Color.WHITE)
+    }
     fun hud(){
         val r=run
         fun bar(x:Int,y:Int,w:Float,h:Int,c:Color,a:Float=1f)=scene.rect(x.toFloat(),y.toFloat(),w,h.toFloat(),c,a)
@@ -236,9 +265,9 @@ class Game(val args:Array<String>):ApplicationAdapter(){
             bar(36,673,2.12f*(r.hp+r.reserve),12,copper);bar(36,673,2.12f*r.hp,12,danger)
             text("${r.hp} / 100",255,689,.55f)
             text("${keyName(4)}   Flask  ×${r.potions}",36,658,.62f);text("${r.money}  gold",203,658,.62f,copper)
-            bar(974,623,286f,77,deep,.91f)
-            text("${r.level+1}    /    ${rooms[r.zone]}",993,685,.69f)
-            for(i in 0..5)bar(996+42*i,638,34f,7,if(i==r.zone)copper else if(r.visited and (1 shl i)>0)foam else slate)
+            bar(1025,570,235f,130,deep,.8f)
+            text(r.land.name,1143,689,.59f,linen,true)
+            chart(r,false)
             bar(20,20,598f,53,deep,.94f)
             for(i in 0..1){
                 val gear=if(i==0)r.main else r.off
@@ -250,40 +279,27 @@ class Game(val args:Array<String>):ApplicationAdapter(){
             bar(347,25,103f*((r.tick-r.mineAt)/420f).coerceIn(0f,1f),4,foam)
             bar(484,25,108f*((r.tick-r.waterAt)/540f).coerceIn(0f,1f),4,foam)
             val m=r.boss
-            val note=when{
-                r.x<4 && r.level==0->"${keyName(5)}   Swap kit     /     Space   Jump"
-                r.level==1 && r.x<10->"Space twice   /   Reach the upper bells"
-                r.x<10 -> "Shift   Roll through the gate"
-                r.x<17 -> "${keyName(0)} / ${keyName(1)}   Attack     ·     Shift   Roll"
-                r.x in 27f..34f && r.y> -3 -> "S + Space   Drop     ·     Repeat midair"
-                r.x in 30f..34f && r.y< -3 || r.x in 42.5f..45.5f && abs(r.y)<1.5f -> "${keyName(5)}   Take   "+r.prize.title
-                r.x in 36f..40f ->"W / S    Climb"
-                r.x in 44.5f..47.5f && r.y< -3 && !r.chest->"${keyName(5)}   Open chest"
-                r.x in 51.5f..54.5f && !r.traded->"${keyName(5)}   Temper +12%    /    12 gold"
-                r.x in 59f..67f->"${keyName(5)}   Lift"
-                abs(r.x-r.goal)<2 && m.hp==0->"${keyName(5)}   Enter portal"
-                m.hp==0->"Portal open on the right"
-                else->""
-            }
+            val note=r.prompt(keyName(5))
             if(note!=""){bar(661,20,599f,53,deep,.93f);text(note,960,56,.62f,linen,true)}
-            if(m.hp>0 && abs(r.x-m.x)<9){
+            if(r.activeBoss){
                 bar(374,630,550f,64,deep,.92f);text(m.kind.title+"   /   "+m.phase,650,684,.7f,linen,true)
                 bar(390,640,518f,9,slate);bar(390,640,518f*m.hp/m.kind.life,9,danger)
             }
             if(debug)text("${r.tick}   ${r.act}  ${r.age}   vx ${r.vx}  vy ${r.vy}    ${scene.clip}",25,600)
         }
-        if(menu=="")return
+        if(fade>0f)bar(0,0,1280f,720,dark,fade.coerceIn(0f,1f))
+        if(menu=="" || menu=="crossing")return
         if(menu=="title"){
             for(i in 0..79)bar(i*12,0,12f,720,deep,.97f-i*.011f)
-            text("F O U N D R Y     /     01",88,606,.77f,foam)
+            text("T I D E S     /     0 3",88,606,.77f,foam)
             text("Didi Celis",80,553,2.45f)
-            text("Descend below the city. Stop the tide.",87,436,.78f,copper)
+            text("Three shrines. One last tide.",87,436,.78f,copper)
             text("W S     Select         Enter     Start",90,83,.61f)
             return
         }
         bar(0,0,1280f,720,deep,.86f)
         if(menu=="pause")text(notice,640,411,.65f,foam,true)
-        text(when(menu){"pause"->"Paused";"dead"->"You fell";"won"->"Tide halted";"exit"->"Foundry cleared";"inventory"->"Equipment";"map"->"Map";"controls"->"Controls";else->"Settings"},640,600,1.58f,linen,true)
+        text(when(menu){"pause"->"Paused";"dead"->"You fell";"won"->"Tide halted";"exit"->r.land.name+" cleared";"inventory"->"Equipment";"map"->"Map";"controls"->"Controls";else->"Settings"},640,if(menu=="map")655 else 600,1.58f,linen,true)
         when(menu){
             "controls"->text("Choose a letter    /    Esc to cancel",640,531,.6f,foam,true)
             "inventory"->{
@@ -293,15 +309,14 @@ class Game(val args:Array<String>):ApplicationAdapter(){
                 text("S + Space   Drop and dive      ${keyName(5)}   Interact",640,323,.68f,linen,true)
             }
             "map"->{
-                for(i in 0..5)if(i<=r.zone+1 || r.visited and (1 shl i)>0){
-                    bar(110+180*i,352,154f,12,if(i==r.zone)copper else slate);text(rooms[i],187+i*180,407,.64f,linen,true)
-                }
-                text("Seed  $seed",640,270,.65f,foam,true)
+                chart(r,true)
+                text("White   You       Teal   Seals       Amber   Cache or gate       Red   Guardian",640,218,.65f,foam,true)
+                text(r.land.name+"    /    "+r.seals.countOneBits()+" seals    /    Seed "+seed,640,176,.56f,linen,true)
             }
-            "dead"->text("Killed by    ${r.cause}     /     Floor ${r.level+1}",640,422,.85f,danger,true)
+            "dead"->text("Killed by    ${r.cause}     /     Floor ${r.level}",640,422,.85f,danger,true)
             "won"->text("Gold  ${r.money}    /    ${r.main.title} and ${r.off.title}",640,422,.85f,copper,true)
             "pause"->text("Tab   Map       I   Equipment       $seed",640,463,.74f,foam,true)
-            "exit"->{text("Choose a gift. Enter the Belfry with 100 HP.",640,442,.78f,foam,true);text("${r.main.title}   /   ${r.off.title}     ·     ${r.money} gold     ·     Rank ${r.rank+1}",640,364,.72f,copper,true)}
+            "exit"->{text("Choose a gift. The next shrine restores your health.",640,442,.78f,foam,true);text("${r.main.title}   /   ${r.off.title}     ·     ${r.money} gold     ·     Rank ${r.rank+1}",640,364,.72f,copper,true)}
         }
     }
     val previews=listOf("title","pause","options","controls","map","inventory","exit","dead","won")
@@ -311,10 +326,32 @@ class Game(val args:Array<String>):ApplicationAdapter(){
     }
     var arrived=false
     override fun render(){
+        if(qa && scenario=="gallery"){
+            if(frame%4==0){
+                val k=frame/4
+                start(min(3,k))
+                if(k<4)repeat(7){run.tick(Pad())}
+                if(k>=4){
+                    val level=(k-4)%3+1;start(level)
+                    run.seals=3
+                    val m=run.boss
+                    run.actor.setTransform(m.x-1.42f,m.y,0f)
+                    run.previousX=run.x;run.previousY=run.y
+                    m.wind=12;m.aimX=run.x;m.aimY=run.y
+                    if(k>=7){run.start(Action.SWING);run.age=5}
+                    if(k==10){run.seals=0;open("map")}
+                }
+            }
+        }
         if(qa && scenario=="menus"){run.cause="Pikeman";open(previews[frame])}
-        if(arrived){open("inventory")}
+        if(arrived && pending==null){open("inventory")}
         val delta=if(detailed)1f/60 else if(qa)1f/30 else Gdx.graphics.deltaTime.coerceAtMost(.10f)
-        if(menu==""){
+        val transit=pending
+        if(transit!=null){
+            fade+=delta*4.2f
+            if(fade>=1f){pending=null;arrive(transit);fade=1f}
+        }else fade=max(0f,fade-delta*3.1f)
+        if(menu=="" && !(qa && scenario=="gallery")){
             elapsed+=if(detailed)1.0 else if(qa)2.0 else delta*60.0
             var n=0
             while(elapsed>=1 && n++<6 && run.state==End.PLAY){
@@ -325,11 +362,15 @@ class Game(val args:Array<String>):ApplicationAdapter(){
             if(run.state!=End.PLAY){
                 println("STATE $frame ${run.state} ${run.level} ${run.hp} ${run.steps} ${run.parries}")
                 if(landing!=null && run.state in listOf(End.DEAD,End.WON))checkpoint(null)
-                open(run.state.name.lowercase())
+                if(run.level==0 && run.state==End.EXIT){
+                    val gate=Landing(run).copy(floor=1)
+                    checkpoint(gate)
+                    if(qa && !campaign)arrive(gate) else cross(gate)
+                }else open(run.state.name.lowercase())
             }
         }
         if(!qa){
-            mix+=((if(abs(run.x-run.boss.x)<10 && run.boss.hp>0)1f else 0f)-mix)*min(1f,delta*3)
+            mix+=((if(run.activeBoss)1f else 0f)-mix)*min(1f,delta*3)
             val gain=if(menu=="")volume else volume*.34f
             music.volume=(1-mix)*gain;drums.volume=mix*gain
         }
@@ -340,12 +381,18 @@ class Game(val args:Array<String>):ApplicationAdapter(){
         b.draw(scene.surface,0f,0f,1280f,720f);hud();b.color=Color.WHITE;b.end()
         stage.act(delta);stage.draw()
         if(qa){
+            if(scenario=="gallery"){
+                if(frame%4==3)capture("area"+frame/4)
+                frame++;if(frame==44)Gdx.app.exit()
+                return
+            }
             if(scenario=="menus"){
                 capture(previews[frame++]);if(frame==previews.size)Gdx.app.exit()
                 return
             }
+            if(pending!=null){frame++;return}
             if(arrived){capture("after");arrived=false;open("");return}
-            if(movie || detailed || frame%30==0 || frame in 44..78 || menu!=""){
+            if(movie || detailed || frame%(if("--compact" in args)100 else 30)==0 || frame in 44..78 && "--compact" !in args || menu!=""){
                 capture("n%04d".format(frame))
                 println("FRAME $frame $seed $scenario ${run.tick} ${run.act} ${scene.clip} ${scene.index} ${Gdx.graphics.backBufferWidth}x${Gdx.graphics.backBufferHeight} ${scene.heroX} ${scene.heroY} ${run.age} ${run.freeze} ${run.steps} ${run.level} ${run.hp} ${run.potions} ${run.money} ${run.main} ${run.off} ${run.prize} ${run.rank} ${run.zone}")
             }
@@ -354,15 +401,14 @@ class Game(val args:Array<String>):ApplicationAdapter(){
             if(menu!=""){
                 finished++
                 if(finished>=if(movie)28 else 2){
-                    if(menu=="exit" && scenario!="death"){if(campaign){capture("before");choose(if(param("gift")=="reserve")1 else 0);arrived=true} else start(1)}
+                    if(menu=="exit" && scenario!="death"){if(campaign){capture("before");choose(if(param("gift")=="reserve")1 else 0);arrived=true} else choose(0)}
                     else {check((scenario=="death" && menu=="dead") || menu=="won");Gdx.app.exit()}
                 }
             }
-            check(frame<3400){"QA timeout"}
+            check(frame<18000){"QA timeout"}
         }
     }
     override fun pause(){if(!qa && menu=="")open("pause")}
     override fun resize(w:Int,h:Int){view.update(w,h,true)}
-    override fun dispose(){run.dispose();scene.target.dispose();stage.dispose();skin.dispose();b.dispose();resources.dispose()}
+    override fun dispose(){run.dispose();scene.dispose();stage.dispose();skin.dispose();b.dispose();resources.dispose()}
 }
-

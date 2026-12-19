@@ -1,9 +1,7 @@
+.local/
 .gradle/
 .kotlin/
-build/
-frames/
+**/build/
 dist/
 .DS_Store
 *.log
-
-.local/

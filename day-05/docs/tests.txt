@@ -1,7 +1,17 @@
-PASS checkpoint / backup / retirement / unknown version
-PASS 30/60/120/144 simulated input foundry 0 EXIT hp=72 steps=1350 parry=1
-PASS 30/60/120/144 simulated input foundry 1 WON hp=75 steps=1607 parry=0
-PASS 30/60/120/144 simulated input bow 0 EXIT hp=100 steps=1892 parry=0
-PASS 30/60/120/144 simulated input bow 1 WON hp=83 steps=1601 parry=0
-PASS 30/60/120/144 simulated input death 0 DEAD hp=0 steps=513 parry=0
-PASS 30 world restarts
+PASS jump, blade, wall, parry, roll, hit-stop buffer
+path 18731 L0 EXIT step=95 pos=(21.681004,0.52999985) hp=100 boss=0 seals=0 parry=0 waypoint=1 cause=
+path 18731 L1 EXIT step=1308 pos=(32.09945,11.529999) hp=100 boss=0 seals=3 parry=2 waypoint=19 cause=
+path 18731 L2 EXIT step=1623 pos=(26.824938,-5.470001) hp=60 boss=0 seals=3 parry=1 waypoint=21 cause=
+path 18731 L3 WON step=1404 pos=(15.948745,28.529995) hp=71 boss=0 seals=3 parry=4 waypoint=21 cause=
+path 18730 L0 EXIT step=95 pos=(21.681004,0.52999985) hp=100 boss=0 seals=0 parry=0 waypoint=1 cause=
+path 18730 L1 EXIT step=1308 pos=(32.09945,11.529999) hp=100 boss=0 seals=3 parry=2 waypoint=19 cause=
+path 18730 L2 EXIT step=1623 pos=(26.824938,-5.470001) hp=60 boss=0 seals=3 parry=1 waypoint=21 cause=
+path 18730 L3 WON step=1404 pos=(15.948745,28.529995) hp=71 boss=0 seals=3 parry=4 waypoint=21 cause=
+campaign 18731 L0 EXIT step=95 pos=(21.681004,0.52999985) hp=100 boss=0 seals=0 parry=0 waypoint=1 cause=
+campaign 18731 L1 EXIT step=1510 pos=(32.06055,11.529999) hp=62 boss=0 seals=3 parry=4 waypoint=19 cause=
+campaign 18731 L2 EXIT step=1755 pos=(26.825062,-5.470001) hp=59 boss=0 seals=3 parry=2 waypoint=21 cause=
+campaign 18731 L3 WON step=1581 pos=(15.881717,28.529995) hp=58 boss=0 seals=3 parry=5 waypoint=21 cause=
+campaign 18730 L0 EXIT step=95 pos=(21.681004,0.52999985) hp=100 boss=0 seals=0 parry=0 waypoint=1 cause=
+campaign 18730 L1 EXIT step=1510 pos=(32.06055,11.529999) hp=62 boss=0 seals=3 parry=4 waypoint=19 cause=
+campaign 18730 L2 EXIT step=1755 pos=(26.825062,-5.470001) hp=59 boss=0 seals=3 parry=2 waypoint=21 cause=
+campaign 18730 L3 WON step=1581 pos=(15.881717,28.529995) hp=58 boss=0 seals=3 parry=5 waypoint=21 cause=

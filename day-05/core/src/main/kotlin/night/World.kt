@@ -25,14 +25,14 @@ class Pad {
 enum class Kind(val title:String,val life:Int,val wind:Int,val radius:Float,val rest:Int){
     PIKE("Pikeman",75,27,2.4f,25), LAMP("Lamplighter",45,34,8f,58),
     PLATE("Ironclad",150,44,3.8f,42), NEEDLE("Spinewing",42,23,4.2f,35),
-    RIVET("The Riveter",620,38,5.6f,37), MASTER("Master of the Ebb",970,41,7f,44)
+    RIVET("The Riveter",385,38,4.6f,37), ABBOT("Abbot of Ash",510,33,6f,30), MASTER("Master of the Ebb",670,38,6f,32)
 }
 class Mob(val kind:Kind,var x:Float,var y:Float){
     val home=x;val height=y;val boss=kind>=Kind.RIVET
     var hp=kind.life;var dir=-1;var aimX=0f;var aimY=0f
     var wind=0;var rest=0;var active=0;var stun=0;var poise=0;var calm=0;var flash=0
     var last=-1;var used=false;var phase=1;var pattern=0;var wet=0;var death=0
-    val reach get()=if(boss && pattern%3==0) 3.3f else kind.radius
+    val reach get()=when { boss -> if(pattern%3==1) 3.85f else 2.85f; kind==Kind.PLATE -> 1.65f; kind==Kind.PIKE->1.62f; else -> kind.radius }
 }
 class Drop:Pool.Poolable {
     var x=0f;var y=0f;var vx=0f;var vy=0f;var life=0;var type=0;var power=0
@@ -49,7 +49,8 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
     val y get()=actor.position.y
     val vx get()=actor.linearVelocity.x
     val vy get()=actor.linearVelocity.y
-    var previousX=1.5f;var previousY=.55f
+    val land=Isle(level)
+    var previousX=land.start.x;var previousY=land.start.y+.55f
     var tick=0;var steps=0;var freeze=0;var hp=100;var reserve=0f;var lostAt=-200;var immunity=0
     var potions=2;var money=0;var cause="";var state=End.PLAY
     var main=Gear.KNIFE;var off=Gear.GUARD;var prize=Gear.MAUL
@@ -57,14 +58,55 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
     var serial=0;var lastSwing=-80;var guardLock=0;var rollAt=-90;var jumpAt=-100
     var aerial=true;var grace=0;var jumped=false;var fallStart=0f;var pose=0f;var hurt=0
     var support:Floor?=null;var ignored:Floor?=null;var jb=0;var rb=0;var ab=0
-    var checkpoint=1.5f;var checkY=.55f;var visited=1;var rescue=false
+    var checkpoint=previousX;var checkY=previousY;var visited=1;var rescue=false
     var mineAt=-900;var mx=0f;var my=0f;var waterAt=-900;var wx=0f;var wy=0f
     var kills=0;var lastKill=-300;var haste=0;var parries=0;var broken=false
     var chest=false;var traded=false;var liftUp=false;var lastButton=false;var lastOff=false
     val boss get()=mobs.last()
     lateinit var lift:Floor
-    val goal=if(level==0)87f else 97f
-    val zone get()=when{ x<10->0;x<26->1;x<39->2;x<56->3;x<goal-15->4;else->5 }
+    val goal get()=land.gate.x
+    val zone get()=level
+    var seals=0
+    var resonatedAt=-1000
+    var echoSerial=-1
+    val resonator=Pin(15.7f,.28f)
+    fun resonate(power:Int){
+        if(tick-resonatedAt>150)money+=if(resonatedAt<0)3 else 0
+        resonatedAt=tick
+        freeze=max(freeze,3)
+        sound(resonator.x,.85f,7)
+        say("Training chime   /   $power damage")
+    }
+    var bufferedOff=false
+    var bufferedFace=0
+    var guardTap=false
+    var heldGuard=false
+    var hint="";var hintUntil=0
+    var push=0f
+    val unlocked get()=level==0 || seals==3
+    val rope get()=land.ropes.firstOrNull{abs(x-it.x)<.61f && y>=it.base-.1f && y<=it.top+.68f}
+    val atHoist get()=x in (lift.start-.8f)..(lift.end+.8f) && (abs(y-lift.top-.55f)<1f || abs(y-land.liftMax-.55f)<1f || abs(y-land.liftMin-.55f)<1f)
+    fun say(s:String){hint=s;hintUntil=tick+95}
+    val activeBoss get()=unlocked && level>0 && boss.hp>0 && abs(x-boss.x)<9 && abs(y-boss.y)<3.15f
+    fun prompt(key:String):String=when{
+        land.gate.near(this,1.35f) -> when{level==0->"$key   Enter the Vaults";!unlocked->"Find both tide seals    /    Tab";boss.hp==0->"$key   Cross the gate";else->"Defeat the guardian"}
+        level==0 && land.weapon.near(this) -> "$key   Switch loadout"
+        level>0 && land.weapon.near(this) -> "$key   Take "+prize.title
+        land.treasure.near(this) && !chest -> "$key   Open reliquary"
+        land.shop.near(this) && !traded && level>0 -> "$key   Temper blade    /    12 gold"
+        tick<hintUntil -> hint
+        atHoist && level>0 -> "$key   Move hoist"
+        ground.any{it.type==Surface.DOOR && it.intact && abs(x-it.start)<2.7f && abs(y-it.top+1.6f)<1.2f}->"Shift   Roll through the barrier"
+        rope!=null -> "W / S    Climb   +   Space to leap"
+        level==0 && abs(x-resonator.x)<2.7f && y<2 -> "Strike the chime to test your weapons"
+        level==0 && x<13 -> "A / D    Move    ·    Space twice    Jump"
+        level==0 -> "Shift   Roll    /    J / K   Weapons"
+        support?.type==Surface.CRACK -> "Jump, then S + Space   /   Break floor"
+        level>0 && !unlocked -> if(seals==0)"Find two tide seals    /    Tab   Map" else "One seal left    /    Tab   Map"
+        level>0 && boss.hp<=0 -> "Gate open    /    Tab   Map"
+        level>0 && !activeBoss -> "Find the guardian    /    Tab   Map"
+        else -> ""
+    }
     fun body(px:Float,py:Float,w:Float,h:Float,kind:BodyDef.BodyType):Body {
         val b=world.createBody(BodyDef().apply{type=kind;position.set(px,py);fixedRotation=true;bullet=kind==BodyDef.BodyType.DynamicBody})
         val shape=PolygonShape();shape.setAsBox(w/2,h/2)
@@ -82,50 +124,15 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
     }
     init{
         world.setContactListener(this)
-        actor=body(1.5f,.55f,.48f,1.03f,BodyDef.BodyType.DynamicBody)
+        actor=body(previousX,previousY,.48f,1.03f,BodyDef.BodyType.DynamicBody)
         val foot=PolygonShape();foot.setAsBox(.19f,.048f,Vector2(0f,-.5f),0f)
         actor.createFixture(foot,0f).isSensor=true;foot.dispose()
-        if(level==0){
-            floor(-2,6,0);floor(8,12,0,Surface.WOOD);floor(12,27,0)
-            floor(11,11.28,2.22,Surface.DOOR);floor(18,23,1.85,Surface.WOOD)
-            floor(28,32,1.7,Surface.WOOD);floor(34,37,2.4,Surface.WOOD)
-            drop(30f,2.24f,0);drop(35f,2.94f,0)
-        }else{
-            floor(-2,7,0);floor(7,11,-1,Surface.WOOD);floor(11,15,0,Surface.WOOD)
-            floor(15,27,0);floor(18,23,1.85,Surface.WOOD)
-            floor(4,8,3.8,Surface.WOOD);floor(9,13,3.1,Surface.WOOD)
-            drop(6f,4.35f,0);drop(11f,3.65f,0)
-        }
-        floor(24,28,2,Surface.WOOD);floor(27,34,0,Surface.WOOD)
-        floor(27,34,-2,Surface.CRACK);floor(26,41,-5)
-        floor(34,40,0,Surface.WOOD);floor(37,44,-2.5,Surface.WOOD);floor(40,47,0,Surface.WOOD)
-        floor(41,52,-5);floor(48,53,-3,Surface.WOOD);floor(47,55,0)
-        floor(52,56,-1.7,Surface.WOOD);floor(55,61,0);floor(56,60,2,Surface.WOOD)
-        lift=floor(61,65,0,Surface.LIFT)
-        if(level==0){
-            floor(65,72,2);floor(70,74,.4,Surface.WOOD);floor(72,90,0);floor(76,80,2.05,Surface.WOOD)
-            spawn(Kind.PIKE,15.5,0);spawn(Kind.LAMP,21,1.85);spawn(Kind.NEEDLE,32,0)
-            spawn(Kind.PIKE,43,0);spawn(Kind.NEEDLE,46,-5);spawn(Kind.PLATE,55,0)
-            spawn(Kind.LAMP,59,2);spawn(Kind.PIKE,68,2);spawn(Kind.RIVET,82,0)
-        }else{
-            floor(2,5,2,Surface.WOOD);floor(6,9,1,Surface.WOOD);floor(14,18,2,Surface.WOOD)
-            floor(30,34,2,Surface.WOOD);floor(44,49,2,Surface.WOOD)
-            floor(65,70,2);floor(71,75.8,3.2,Surface.WOOD);floor(70,80,0,Surface.WOOD);floor(76,80,2,Surface.WOOD)
-            floor(80,100,0);floor(84,87,1.8,Surface.WOOD);floor(92,95,1.8,Surface.WOOD)
-            spawn(Kind.LAMP,16,2);spawn(Kind.PLATE,21,0);spawn(Kind.NEEDLE,26,0)
-            spawn(Kind.PLATE,36,-5);spawn(Kind.LAMP,47,2);spawn(Kind.PIKE,51,0)
-            spawn(Kind.NEEDLE,58,0);spawn(Kind.LAMP,68,2);spawn(Kind.PIKE,74,3.2)
-            spawn(Kind.MASTER,90,0)
-        }
-        val rng=java.util.Random(seed.toLong()+level*101)
-        for(g in ground)if(g.end-g.start>3 && g.type!=Surface.LIFT){
-            drop(g.start+1+rng.nextFloat()*(g.end-g.start-2),g.top+.53f,0)
-        }
+        buildIsle()
     }
     override fun preSolve(c:Contact,m:Manifold){
         val f=(c.fixtureA.body.userData?:c.fixtureB.body.userData) as? Floor?:return
         if(f.type==Surface.WOOD || f.type==Surface.LIFT)
-            c.isEnabled=f!==ignored && previousY-.515f>=f.top-.1f && vy<=f.body.linearVelocity.y+.1f
+            c.isEnabled=f!==ignored && previousY-.515f>=f.top-.065f && vy<=f.body.linearVelocity.y+.15f && x>f.start-.19f && x<f.end+.19f
     }
     override fun beginContact(c:Contact){}
     override fun endContact(c:Contact){}
@@ -143,14 +150,18 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
         }
         val loss=if(shield)(n*.3f).roundToInt() else n
         hp=max(0,hp-loss);reserve=loss*.6f;lostAt=tick;immunity=39;hurt=9;fx(3)
-        if(!shield)start(Action.STUN)
+        if(!shield){start(Action.STUN);push=if(source==x)0f else sign(x-source)*4.3f;ab=0;guardTap=false}
         if(hp==0){state=End.DEAD;cause=reason}
         return false
     }
     fun hit(m:Mob,damage:Int,impact:Int,source:Float=x,direct:Boolean=true){
-        if(m.hp<=0)return
-        val armor=m.kind==Kind.PLATE && (source-m.x)*m.dir>0 && m.rest==0 && m.stun<=0
+        if(m.hp<=0 || m.boss && !unlocked)return
+        val armor=m.kind==Kind.PLATE && (source-m.x)*m.dir>0 && m.rest<=0 && m.stun<=0
         val amount=min(m.hp,if(armor)max(1,damage/5) else damage)
+        if(!m.boss && !armor && m.kind!=Kind.NEEDLE){
+            val nx=m.x+sign(m.x-source)*min(.44f,impact*.009f)
+            if(ground.any{it.covers(nx) && abs(it.top+.55f-m.y)<.2f} && !barrier(m.x,nx,m.y))m.x=nx
+        }
         m.hp-=amount;m.flash=6;m.poise+=impact;m.calm=90
         if(direct){val gain=min(reserve,amount*.2f).toInt();hp=min(100,hp+gain);reserve-=gain}
         freeze=max(freeze,if(impact>25)4 else 2);sound(m.x,m.y,if(armor)6 else 2)
@@ -172,65 +183,121 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
         return false
     }
     val striking get()=act==Action.SWING && age in move.start until move.end
+    fun bladeAngle(t:Int):Float{
+        val u=((t-move.start).toFloat()/(move.end-move.start-1)).coerceIn(0f,1f)
+        return when(move.id){
+            "rise"-> -15f+u*80f
+            "maul"-> 73f-u*86f
+            "finish"-> 42f-u*53f
+            else -> 51f-u*68f
+        }
+    }
+    // Sweep from the preceding blade pose to the current one. Both pose rendering
+    // and damage use the same local hilt and angle. Check walls along each ray.
     fun reaches(tx:Float,ty:Float,boss:Boolean):Boolean{
-        val dx=tx-x;val dy=ty-y
-        val radius=move.reach+if(boss).45f else 0f
-        return striking && dx*facing>=-.2f && dx*dx+dy*dy*1.5f<radius*radius && !barrier(x,tx,y)
+        if(!striking)return false
+        val u=(tx-x)*facing
+        if(u<-.05f || u>move.reach+.7f)return false
+        val dx=u-.32f;val dy=ty-y-.06f
+        val length=move.reach-.32f
+        val radius=if(boss).69f else if(move.id=="maul").53f else .39f
+        val a0=bladeAngle(age-1);val a1=bladeAngle(age)
+        for(i in 0..4){
+            val a=(a0+(a1-a0)*i/4)*.017453293f
+            val ca=cos(a);val sa=sin(a)
+            val h=if(boss).87f else .21f
+            for(j in 0..2){
+                val v=dy+j*h*.5f
+                val d=(ca*dx+sa*v).coerceIn(0f,length)
+                val dd=dx-ca*d;val dv=v-sa*d
+                if(dd*dd+dv*dv<radius*radius && !occluded(x,y+.06f,tx,ty+j*h*.5f))return true
+            }
+        }
+        return false
+    }
+    fun occluded(ax:Float,ay:Float,bx:Float,by:Float):Boolean{
+        for(g in ground){
+            if(!g.intact || g.type==Surface.WOOD || g.type==Surface.LIFT)continue
+            val bottom=g.top-when(g.type){Surface.DOOR->2.25f;Surface.CRACK->.24f;else->.85f}
+            if(max(ax,bx)<=g.start || min(ax,bx)>=g.end || max(ay,by)<=bottom || min(ay,by)>=g.top)continue
+            if(abs(bx-ax)<.0001f)return true
+            val t0=((g.start-ax)/(bx-ax)).coerceIn(0f,1f)
+            val t1=((g.end-ax)/(bx-ax)).coerceIn(0f,1f)
+            val h0=ay+(by-ay)*t0;val h1=ay+(by-ay)*t1
+            if(max(h0,h1)>bottom && min(h0,h1)<g.top)return true
+        }
+        return false
     }
     fun tick(p:Pad){
         if(state!=End.PLAY)return
         steps++
         if(p.jump)jb=7
         if(p.roll)rb=6
-        if(p.main || p.off)ab=6
+        val rawGuard=(p.off && off==Gear.GUARD)||(p.main && main==Gear.GUARD)
+        if(rawGuard && !heldGuard){guardTap=true;ab=0}
+        heldGuard=rawGuard
+        if((p.main || p.off) && !rawGuard){
+            ab=7;bufferedOff=p.off;bufferedFace=p.axis
+        }
         if(freeze>0){freeze--;return}
         tick++;age++;immunity--;hurt--;haste--
         if(tick-lostAt>30)reserve=max(0f,reserve-reserve/max(1,121-(tick-lostAt)))
         previousX=x;previousY=y
         if(support!=null){grace=6;aerial=true;if(support!!.type!=Surface.LIFT && x>support!!.start+.42f && x<support!!.end-.42f){checkpoint=x;checkY=y}}
         if(ignored!=null && y-.52f<ignored!!.top-.14f)ignored=null
-        val onChain=abs(x-38.4f)<.7f && y<2f
-        if(p.use){
-            if(x<4 && level==0) {main=if(main==Gear.KNIFE)Gear.BOW else Gear.KNIFE;off=if(main==Gear.BOW)Gear.MAUL else Gear.GUARD}
-            if(abs(x-11)<1.6f)ground.firstOrNull{it.type==Surface.DOOR && it.intact}?.let(::smash)
-            if(abs(x-32)<1.8f && y< -3 || abs(x-44)<1.55f && abs(y)<1.5f){
-                val old=main;main=prize;prize=old;combo=0;fx(0)
+        val line=rope
+        val onChain=line!=null
+        for((i,seal) in land.seals.withIndex()){
+            val mask=1 shl i
+            if(seals and mask==0 && seal.near(this,.88f)){
+                seals=seals or mask;fx(7)
+                say(if(unlocked)"Guardian awake   /   Tab for gate" else "First seal   /   One remains")
             }
-            if(abs(x-46)<1.6f && y< -3 && !chest){chest=true;money+=18;potions=max(2,potions);fx(7)}
-            if(abs(x-53)<1.6f && abs(y)<1.6f && !traded && money>=12){money-=12;rank++;traded=true;fx(0)}
-            if(abs(x-63)<4)liftUp=!liftUp
-            if(boss.hp==0 && abs(x-goal)<2){state=if(level==0)End.EXIT else End.WON;return}
         }
-        lift.body.setLinearVelocity(0f,((if(liftUp)2f else 0f)-lift.top).coerceIn(-.035f,.035f)*60)
-        val guard=p.main && main==Gear.GUARD || p.off && off==Gear.GUARD
-        val gear=if(p.off)off else main
+        if(p.use){
+            if(land.weapon.near(this)){
+                if(level==0){main=if(main==Gear.KNIFE)Gear.BOW else Gear.KNIFE;off=if(main==Gear.BOW)Gear.MAUL else Gear.GUARD}
+                else {val old=main;main=prize;prize=old}
+                combo=0;fx(0)
+            }
+            if(land.treasure.near(this) && !chest){chest=true;money+=18;potions=max(2,potions);hp=min(100,hp+24);fx(7);say("+18 gold   /   Flask restored")}
+            if(land.shop.near(this) && level>0 && !traded && money>=12){money-=12;rank++;traded=true;fx(0);say("Tempered   +12%")}
+            if(atHoist && level>0)liftUp=if(abs(y-lift.top-.55f)<1f)!liftUp else y>lift.top
+            ground.firstOrNull{it.type==Surface.DOOR && it.intact && abs(x-it.start)<1.2f && abs(y-it.top+1.6f)<1.2f}?.let(::smash)
+            if(unlocked && boss.hp==0 && land.gate.near(this,1.35f)){state=if(level<3)End.EXIT else End.WON;return}
+        }
+        lift.body.setLinearVelocity(0f,((if(liftUp)land.liftMax else land.liftMin)-lift.top).coerceIn(-.065f,.065f)*60)
+        val guard=rawGuard || guardTap
+        val gear=if(p.off || ab>0 && bufferedOff)off else main
         val allowed=when(act){
             Action.SWING->age>=move.total
-            Action.ROLL->age>=22
+            Action.ROLL->age>=20
             Action.GUARD->if(guardLock>0)--guardLock==0 else age>=24 && !guard
             Action.HEAL->age>=36
             Action.STUN->age>=9
             Action.RELEASE->age>=12
-            Action.CLIMB->!onChain || p.jump || p.axis!=0
+            Action.CLIMB->!onChain || p.jump || p.axis!=0 || p.vertical==0 && support!=null
             else->false
         }
         if(allowed){
+            if(act==Action.CLIMB && p.jump){grace=5;aerial=true}
             if(act==Action.HEAL){hp=min(100,hp+38);potions--;fx(0)}
             start(Action.FREE)
         }
         if(act!=Action.ROLL && (act!=Action.SWING || age<3) && p.axis!=0)facing=p.axis
         val rollable=act==Action.FREE || act==Action.HEAL || act==Action.AIM || act==Action.GUARD ||
             act==Action.SWING && (age<(if(move.id=="maul")9 else 3) || age>=move.end)
-        if(rb>0 && tick-rollAt>=43 && rollable){
-            rb=0;rollAt=tick;start(Action.ROLL);fx(4)
-        }else if(guard && !lastOff && (act==Action.FREE || act==Action.SWING && age>=8)){
-            guardLock=0;start(Action.GUARD);fx(6)
-        }else if(act==Action.FREE || act==Action.ROLL && age>=16 || act==Action.SWING && age>=move.chain){
+        if(rb>0 && tick-rollAt>=35 && rollable){
+            if(p.axis!=0)facing=p.axis;rb=0;rollAt=tick;start(Action.ROLL);fx(4)
+        }else if(guardTap && (act==Action.FREE || act==Action.ROLL && age>=14 || act==Action.SWING && age>=move.end)){
+            guardTap=false;guardLock=0;start(Action.GUARD);fx(6)
+        }else if(act==Action.FREE || act==Action.ROLL && age>=14 || act==Action.SWING && age>=move.chain){
             if(p.axis!=0)facing=p.axis
             if(p.heal && hp<100 && potions>0)start(Action.HEAL)
             else if(p.mine && support!=null && tick-mineAt>=420){mineAt=tick;mx=x;my=y;fx(6)}
             else if(p.brine && tick-waterAt>=540){wx=x+facing*1.6f;wy=y;waterAt=tick;fx(8)}
             else if((p.main || p.off || ab>0) && !guard){
+                if(p.axis==0 && bufferedFace!=0)facing=bufferedFace
                 ab=0
                 if(gear==Gear.BOW){start(Action.AIM);fx(6)}
                 else if(gear!=Gear.GUARD){
@@ -239,8 +306,9 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
                     combo=if(move==moves[combo])(combo+1)%3 else 0
                     serial++;start(Action.SWING)
                 }
-            }else if(onChain && p.vertical!=0)start(Action.CLIMB)
+            }else if(onChain && p.vertical!=0 && !p.jump && p.axis==0 && (p.vertical>0 && y<line!!.top+.52f || p.vertical<0 && y>line!!.base+.55f))start(Action.CLIMB)
         }
+        if(!rawGuard && freeze==0)guardTap=false
         lastOff=guard
         if(act==Action.AIM && age>=6 && (!(p.main || p.off) || age>=40)){
             val power=(24*(.8+1.05*min(1.0,age/28.0))*(if(age in 28..34)1.6 else 1.0)*(1+.12*rank)).roundToInt()
@@ -250,7 +318,7 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
         if(jb>0 && act!=Action.ROLL && act!=Action.STUN && act!=Action.DIVE){
             val g=support
             if(p.vertical<0 && g!=null){
-                if(g.type==Surface.WOOD || g.type==Surface.LIFT){ignored=g;vertical=-3f;grace=0}
+                if(g.type==Surface.WOOD || g.type==Surface.LIFT){ignored=g;vertical=-3f;grace=0;if(act==Action.CLIMB)start(Action.FREE)}
                 jb=0
             }else if(p.vertical<0 && g==null){
                 start(Action.DIVE);fallStart=y;serial++;jb=0;vertical=0f
@@ -261,19 +329,25 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
             }
         }
         if(!p.held && vertical>4f && tick>jumpAt)vertical=4f
-        if(act==Action.CLIMB)vertical=p.vertical*4f+.6f
+        if(act==Action.CLIMB && line!=null){
+            vertical=p.vertical*5f+.6f
+            if(p.vertical<0 && support?.type==Surface.WOOD)ignored=support
+            if(y>=line.top+.53f && p.vertical>=0){start(Action.FREE);vertical=0f}
+        }
         if(act==Action.DIVE)vertical=if(age<3)0f else -21f
-        var speed=7.2f*(if(haste>0)1.15f else 1f)
+        var speed=7.65f*(if(haste>0)1.15f else 1f)
         if(act==Action.AIM || act==Action.HEAL)speed*=.32f
-        if(act==Action.SWING && support!=null)speed*=.4f
+        if(act==Action.SWING && support!=null)speed*=.64f
         val accel=(if(p.axis==0)2.4f else if(vx*p.axis<0)4f else 1.8f)*(if(support==null).8f else 1f)
         var velocity=vx+(p.axis*speed-vx).coerceIn(-accel,accel)
         if(act==Action.ROLL)velocity=facing*(13.5f-age*.48f)
-        if(act==Action.DIVE)velocity=0f
+        if(act==Action.CLIMB && line!=null)velocity=((line.x-x)*18f).coerceIn(-4f,4f)
+        if(act==Action.STUN){velocity=push;push*=.74f}
+        if(act==Action.DIVE)velocity=p.axis*1.35f
         if(act==Action.SWING && age in move.start-2..move.start+2 && support!=null)velocity=facing*(if(move==moves[2])6.6f else 3f)
-        if(x<.4f && velocity<0 || x>goal+1 && velocity>0)velocity=0f
+        velocity=velocity.coerceIn((.36f-x)*60f,(land.width-.36f-x)*60f)
         if(act==Action.ROLL || act==Action.SWING && age in move.start until move.end){
-            for(g in ground)if(g.intact && g.type==Surface.DOOR && abs(x-g.start)<(if(act==Action.ROLL).8f else move.reach) && y<2.4f){
+            for(g in ground)if(g.intact && g.type==Surface.DOOR && (g.start-x)*facing>=-.28f && abs(x-g.start)<(if(act==Action.ROLL).8f else move.reach) && abs(y-g.top+1.3f)<1.55f){
                 smash(g);for(m in mobs)if(abs(m.x-g.end)<3)m.stun=24
             }
         }
@@ -293,7 +367,7 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
             if(n>.6f && vy<=g.body.linearVelocity.y+.1f)support=g
         }
         if(support==null)grace=max(0,grace-1)
-        if(y< -8){
+        if(y<land.lower-2.1f){
             immunity=0;start(Action.FREE);hurt(26,x,"Fall",false)
             actor.setTransform(checkpoint,checkY+.08f,0f);actor.setLinearVelocity(0f,0f);rescue=true
         }
@@ -303,8 +377,13 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
         if(act==Action.SWING && age==move.start-1)fx(4)
         val landing=act==Action.DIVE && age>=3 && support!=null
         if(landing)fx(2)
+        if(level==0 && echoSerial!=serial && reaches(resonator.x,.8f,false)){
+            echoSerial=serial;lastSwing=tick
+            resonate(damage(move.power,rank,false,false))
+        }
         for(m in mobs){
             if(m.hp<=0){m.death--;continue}
+            if(m.boss && !unlocked)continue
             m.flash--;m.stun--;m.rest--;m.wet--;if(--m.calm<=0)m.poise=0
             val dx=m.x-x;val dy=m.y-y
             if(tick-waterAt<300 && abs(m.x-wx)<2 && abs(m.y-wy)<1.5f)m.wet=300
@@ -324,7 +403,7 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
             if(act==Action.DIVE && m.last!=serial && abs(dx)<(if(landing)1.35f else .52f) && abs(dy)<1.2f){
                 m.last=serial;hit(m,damage(1.1f+((fallStart-y-1)*.2f).coerceIn(0f,1f),rank,false,false),34)
             }
-            if(m.hp>0 && m.stun<=0 && abs(dx)<10)think(m)
+            if(m.hp>0 && m.stun<=0 && abs(dx)<9 && (abs(dy)<5 || m.active>0))think(m)
             if(state!=End.PLAY)return
         }
         if(landing)start(Action.FREE)
@@ -334,9 +413,12 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
         val dx=x-m.x;val dy=y-m.y;val kind=m.kind
         if(m.active>0){
             if(kind==Kind.NEEDLE){m.x+=(m.aimX-m.x)/m.active;m.y+=(m.aimY-m.y)/m.active}
-            if(m.boss && m.pattern%3==1)m.x=(m.x+m.dir*.22f).coerceIn(m.home-5,m.home+5)
+            if(m.boss && m.pattern%3==1){
+                val nx=(m.x+m.dir*.22f).coerceIn(m.home-5,m.home+5)
+                if(ground.any{it.covers(nx) && abs(it.top+.55f-m.y)<.15f})m.x=nx
+            }
             val area=if(kind==Kind.NEEDLE || m.boss && m.pattern%3==1)abs(dx)<1.1f else dx*m.dir in -.2f..m.reach
-            if(!m.used && area && abs(dy)<1.15f && !barrier(x,m.x,y)){
+            if(!m.used && area && abs(dy)<(if(m.boss)1.3f else .91f) && !occluded(x,y,m.x,m.y)){
                 m.used=true
                 if(hurt(if(m.boss || kind==Kind.PLATE)24 else 14,m.x,kind.title)){
                     m.stun=36;hit(m,34,32)
@@ -349,9 +431,14 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
             if(m.wind>12){m.aimX=x;m.aimY=y;m.dir=if(dx>=0)1 else -1}
             if(--m.wind==0){
                 m.used=false
-                if(kind==Kind.LAMP){
+                if(kind==Kind.LAMP || kind==Kind.ABBOT && m.pattern%3==0){
                     val angle=atan2(m.aimY-m.y,m.aimX-m.x)
-                    drop(m.x,m.y,1,cos(angle)*8,sin(angle)*8,14);m.rest=kind.rest;fx(4)
+                    drop(m.x,m.y,1,cos(angle)*8,sin(angle)*8,14)
+                    if(kind==Kind.ABBOT){
+                        for(d in listOf(-.24f,.24f))drop(m.x,m.y,1,cos(angle+d)*7,sin(angle+d)*7,14)
+                        m.pattern++
+                    }
+                    m.rest=kind.rest;fx(4)
                 }else{
                     m.active=if(kind==Kind.NEEDLE || m.boss && m.pattern%3==1)16 else 5
                     if(kind==Kind.PLATE || m.boss && m.pattern%3==2){
@@ -367,7 +454,8 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
         if(kind==Kind.NEEDLE){m.y+=(m.height-m.y)*.055f;m.x+=(m.home-m.x)*.02f}
         m.dir=if(dx>=0)1 else -1
         val limit=when(kind){Kind.LAMP,Kind.NEEDLE->4f;else->1.45f}
-        if(abs(dx)<=kind.radius && abs(dy)<limit && !barrier(m.x,x,m.y)){
+        val engage=when{kind==Kind.ABBOT && m.pattern%3==0->6f;kind==Kind.PIKE->1.62f;kind==Kind.PLATE->3f;m.boss && m.pattern%3==0->2.85f;else->kind.radius}
+        if(abs(dx)<=engage && abs(dy)<limit && !occluded(m.x,m.y,x,y)){
             m.wind=kind.wind-(if(m.boss && m.phase==2)9 else 0);m.aimX=x;m.aimY=y;sound(m.x,m.y,9)
         }else if(kind!=Kind.LAMP && kind!=Kind.NEEDLE && abs(dx)>1.4f && abs(dy)<2.1f){
             val nx=m.x+m.dir*.033f
@@ -376,13 +464,16 @@ class Run(val seed:Int,val level:Int,val sound:(Float,Float,Int)->Unit={_,_,_->}
     }
     fun projectiles(){
         for(i in drops.lastIndex downTo 0){
-            val q=drops[i];val old=q.x
+            val q=drops[i];val old=q.x;val oldY=q.y
             q.x+=q.vx*DT;q.y+=q.vy*DT;q.life--
             if(q.type==0){
                 if(abs(q.x-x)<1 && abs(q.y-y)<1){money+=3;q.life=0;fx(0)}
-            }else if(barrier(old,q.x,q.y) || q.type==3 && !ground.any{it.covers(q.x) && abs(it.top+.27f-q.y)<.18f})q.life=0
+            }else if(occluded(old,oldY,q.x,q.y) || q.type==3 && !ground.any{it.covers(q.x) && abs(it.top+.27f-q.y)<.18f})q.life=0
+            if(level==0 && q.life>0 && q.type==2 && abs(q.x-resonator.x)<.45f && abs(q.y-.8f)<.55f){
+                resonate(q.power);q.life=0
+            }
             if(q.life>0 && q.type==2){
-                for(m in mobs)if(m.hp>0 && abs(m.x-q.x)<.55f && abs(m.y-q.y)<(if(m.boss)1.3f else .8f)){
+                for(m in mobs)if(m.hp>0 && (!m.boss || unlocked) && abs(m.x-q.x)<.55f && abs(m.y-q.y)<(if(m.boss)1.3f else .8f)){
                     hit(m,q.power,14,old);q.life=0;break
                 }
             }else if(q.life>0 && q.type!=0 && abs(q.x-x)<.42f && abs(q.y-y)<.58f){
