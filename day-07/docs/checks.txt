@@ -1,0 +1,14 @@
+PASS 10 embedded sources, compile and byte comparison
+PASS streaming, HUD, 4 remote events
+PASS 13 coin triggers with supporting surfaces, including 5 high
+PASS R15 joints, 2 patrol points, chase thresholds 16/24
+PASS economy boundaries and unknown save schema
+[Quest7] ready 11 true 120
+[Quest7] ready 22 true 120
+PASS 13 simulated pickups, competing player, private toasts, respawn, speed and cooldown
+[Quest7] ready 11 true 120
+PASS 120s expiry, blocked purchase, save and reload in mocked DataStore
+[Quest7] ready 33 false 120
+[WARN]
+[Quest7] save skipped 11
+PASS read failure and conflicting save did not overwrite stored data

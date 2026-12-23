@@ -10,3 +10,4 @@
 | 04 | [Интерфейс, эффекты и сборка](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-04.html) | [Orbit · UE 5.9 и C++](day-04/) | [Отчёт за день 4](day-04/report.md) |
 | 05 | [Платформер на Kotlin и LibGDX](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-05.html) | [Didi Celis · Tides · Box2D](day-05/) · [JAR](day-05/dist/DidiCelis.jar) · [macOS](day-05/dist/DidiCelis-macOS-arm64.zip) | [Отчёт за день 5](day-05/report.md) · [Видео](day-05/DidiCelis.mp4) |
 | 06 | [Первый день в Roblox Studio](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-06.html) | [RobloxQuest · Сад фонарей · Luau](day-06/) · [RBXL](day-06/RobloxQuest.rbxl) | [Отчёт за день 6](day-06/report.md) |
+| 07 | [Механики, UI и публикация](https://yaroslavrychikin-crypto.github.io/Practika-3k/day-07.html) | [RobloxQuest · Сад фонарей · Luau](day-07/) · [RBXL](day-07/RobloxQuest.rbxl) | [Отчёт за день 7](day-07/report.md) |

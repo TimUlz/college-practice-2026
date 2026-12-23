@@ -1,0 +1,4 @@
+.local/
+*.lock
+.DS_Store
+*.rbxlx.lock
