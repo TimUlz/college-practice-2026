@@ -1,0 +1,9 @@
+Godot Engine v4.4.1.stable.mono.official.49a5bc7b6 - https://godotengine.org
+
+RESULT speed=248.0 won seconds=13.367 cells=8 shots=40 dashes=8 hp=5 peak=5
+Godot Engine v4.4.1.stable.mono.official.49a5bc7b6 - https://godotengine.org
+
+RESULT speed=310.0 won seconds=11.533 cells=8 shots=41 dashes=6 hp=5 peak=7
+Godot Engine v4.4.1.stable.mono.official.49a5bc7b6 - https://godotengine.org
+
+RESULT speed=372.0 won seconds=9.967 cells=8 shots=39 dashes=5 hp=5 peak=6

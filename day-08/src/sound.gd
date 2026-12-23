@@ -8,7 +8,7 @@ func _ready():
 		for i in count:
 			var t=float(i)/count
 			var x=sin(TAU*hz*i/22050.0*(1.3-t*0.46))
-			data.append(int(128+53*x*(1-t)*(1-t)))
+			data.append(int(53*x*(1-t)*(1-t)) & 255)
 		var wav=AudioStreamWAV.new()
 		wav.format=AudioStreamWAV.FORMAT_8_BITS
 		wav.mix_rate=22050
@@ -19,6 +19,7 @@ func _ready():
 		voices.append(v)
 
 func play(index:int):
+	if DisplayServer.get_name()=="headless" or OS.get_cmdline_user_args().has("capture"): return
 	voices[index].play()
 
 func health_event(_hp:int):

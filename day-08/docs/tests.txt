@@ -1,0 +1,27 @@
+Godot Engine v4.4.1.stable.mono.official.49a5bc7b6 - https://godotengine.org
+
+to=(200.0, 0.0) dot=1.0
+to=(-100.0, 0.0) dot=-1.0
+to=(310.0, 0.0) dot=1.0
+to=(0.0, 100.0) dot=0.0
+PASS FOV and range
+PASS Chase
+PASS Attack once
+PASS Idle
+10s active=24 peak=24 skipped=312
+PASS capacity
+PASS TTL and reuse
+PASS camera 30 FPS x=999.66455
+PASS camera 144 FPS x=999.66455
+PASS diagonal=false distance=309.9976 zero aim
+PASS diagonal=true distance=310.0023 zero aim
+PASS observer run 1
+PASS remove HUD
+PASS cleanup
+PASS observer run 2
+PASS remove HUD
+PASS cleanup
+PASS observer run 3
+PASS remove HUD
+PASS cleanup
+FAILED=0

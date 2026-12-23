@@ -1,0 +1,2 @@
+PROFILE before ["Frame avg     70.83 ms", "Peak             76.75 ms", "Samples       170", "Nodes           13", "Objects        1513", "Static           28.54 MiB", "Bolts            6 / 24", "Sky builds    197"] peak_bolts=7 shots=105
+PROFILE after ["Frame avg     10.85 ms", "Peak             18.95 ms", "Samples       1106", "Nodes           15", "Objects        1517", "Static           28.57 MiB", "Bolts            6 / 24", "Sky builds    1"] peak_bolts=7 shots=105

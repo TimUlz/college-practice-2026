@@ -3,3 +3,4 @@
 *.uid
 dist/
 *.log
+docs/*.png

@@ -1,0 +1,6 @@
+Godot Engine v4.4.1.stable.mono.official.49a5bc7b6 - https://godotengine.org
+
+cap=30 frames=31 x=999.664489746094
+Godot Engine v4.4.1.stable.mono.official.49a5bc7b6 - https://godotengine.org
+
+cap=144 frames=147 x=999.66455078125
