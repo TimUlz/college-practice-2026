@@ -1,3 +1,4 @@
 PASS: 301 anchored parts, platforms, three steps, spawn, both blocks
 PASS: script types, paths, compilation, embedded sources, introductory place
 PASS: per-player and per-block cooldown, 499/500 ms, palette loop, disconnect cleanup
+PASS: introductory script with simulated time and Touched event

@@ -73,3 +73,24 @@ a.remove(p1)
 expect(a,p1,1.1,true,2)
 assert(w.ColorBlock.Color==config.COLORS[2] and w.ColorBlock2.Color==config.COLORS[4])
 print("PASS: per-player and per-block cooldown, 499/500 ms, palette loop, disconnect cleanup")
+
+-- Execute the introductory script with a deterministic clock and a touch signal.
+local hit
+local block = {Name="TestBlock", Touched={Connect=function(_, callback) hit=callback end}}
+local services={Workspace={WaitForChild=function(_,name)
+    assert(name=="TestBlock")
+    return block
+end}}
+local waited=0
+local logged={}
+local function record(...) table.insert(logged,{...}) end
+local exampleEnv={
+    game={GetService=function(_,name) return services[name] end},
+    task={wait=function(t) waited+=t end},
+    Color3=r.Color3, Enum=r.Enum, print=record, warn=record,
+}
+luau.load(example.ServerScriptService.WelcomeScript.Source,{environment=exampleEnv})()
+assert(waited==1 and block.Color==r.Color3.fromRGB(0,190,255) and block.Material==r.Enum.Material.Neon)
+hit({Name="Foot"})
+assert(#logged==3 and logged[3][2]=="Foot")
+print("PASS: introductory script with simulated time and Touched event")
