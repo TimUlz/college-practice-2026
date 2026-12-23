@@ -1,0 +1,7 @@
+*.lock
+*.rbxl.lock
+*.rbxlx.lock
+.DS_Store
+*.log
+*.rbxl.autosave
+.local/

@@ -1,0 +1,23 @@
+Roblox Studio • 23.12.2026 • UTC
+Выборка из Output. В одиночном тесте имя аккаунта заменено на Player.
+
+Test • F5
+10:31:15.459  [RobloxQuest] Сервер готов. E — первый блок, Q — второй.
+10:31:34.972  [RobloxQuest] Player ColorBlock цвет 2
+10:31:35.004  [QuestView] ColorBlock 22c55e
+10:31:35.338  [RobloxQuest] Player ColorBlock отклонено: интервал меньше 0,5 с
+10:31:35.638  [RobloxQuest] Player ColorBlock2 цвет 4
+10:31:35.672  [QuestView] ColorBlock2 a855f7
+
+Server • F7
+10:32:24.359  [RobloxQuest] Сервер готов. E — первый блок, Q — второй.
+10:36:16.322  [RobloxQuest] Player1 ColorBlock цвет 2
+10:36:41.087  [RobloxQuest] Player2 ColorBlock2 цвет 4
+
+Player1 • F7
+10:36:16.343  [QuestView] ColorBlock 22c55e
+10:36:41.109  [QuestView] ColorBlock2 a855f7
+
+Player2 • F7
+10:36:16.419  [QuestView] ColorBlock 22c55e
+10:36:41.184  [QuestView] ColorBlock2 a855f7
