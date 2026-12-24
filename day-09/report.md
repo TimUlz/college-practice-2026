@@ -69,7 +69,7 @@ ServerUseItem проверяет HasAuthority(), контроллер, иден�
 3. Проверил правила исключения через [git check-ignore -v](docs/ignore.txt). Для архивов настроил [Git LFS](.gitattributes). В отдельном локальном клоне получил три полных ZIP, сверил их с оригиналами и проверил целостность. [Журнал LFS](docs/lfs.txt)
 4. Подготовил приложения Godot для macOS, Windows и Linux, пакет Unreal для macOS и файл Roblox Studio. [Контрольные суммы](docs/SHA256SUMS.txt). На Windows и Linux проверена целостность архивов без запуска.
 
-Публикация Pull Request, слияние в удалённую main и размещение сборок в GitHub Release требуют отдельного подтверждения.
+[Pull Request №1](https://github.com/TimUlz/college-practice-2026/pull/1) · [Релиз v0.9.0 и сборки](https://github.com/TimUlz/college-practice-2026/releases/tag/v0.9.0)
 
 ## Что я изучил
 
