@@ -1,0 +1,8 @@
+1e5b3c2d75 * day-09/dist/OrbitRelay-Linux.zip
+0338749e2e * day-09/dist/OrbitRelay-Windows.zip
+07e360b106 * day-09/dist/OrbitRelay-macOS.zip
+Git LFS fsck OK
+No errors detected in compressed data of day-09/dist/OrbitRelay-Linux.zip.
+No errors detected in compressed data of day-09/dist/OrbitRelay-macOS.zip.
+No errors detected in compressed data of day-09/dist/OrbitRelay-Windows.zip.
+PASS independent local clone: all three archives match

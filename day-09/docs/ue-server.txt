@@ -1,0 +1,14 @@
+RELAY server RelayPilot_0 hp=60
+RELAY server RelayPilot_1 hp=60
+RELAY use RelayPilot_0 accepted=0 hp=60 kits=2
+RELAY server RelayPilot_0 hp=80
+RELAY use RelayPilot_0 accepted=1 hp=80 kits=1
+RELAY use RelayPilot_0 accepted=0 hp=80 kits=1
+RELAY use RelayPilot_1 accepted=0 hp=60 kits=2
+RELAY server RelayPilot_1 hp=80
+RELAY use RelayPilot_1 accepted=1 hp=80 kits=1
+RELAY use RelayPilot_1 accepted=0 hp=80 kits=1
+RELAY server RelayPilot_1 hp=100
+RELAY use RelayPilot_1 accepted=1 hp=100 kits=0
+RELAY server RelayPilot_0 hp=100
+RELAY use RelayPilot_0 accepted=1 hp=100 kits=0

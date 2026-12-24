@@ -1,0 +1,26 @@
+RELAY server 11 true dash
+simulated reply 11 true dash
+RELAY server 22 true dash
+simulated reply 22 true dash
+RELAY server 11 false cooldown
+simulated reply 11 false cooldown
+RELAY server 22 false bad arguments
+simulated reply 22 false bad arguments
+RELAY server 11 true dash
+simulated reply 11 true dash
+RELAY server 22 false ground required
+simulated reply 22 false ground required
+RELAY server 22 false inactive
+simulated reply 22 false inactive
+RELAY server 11 true dash
+simulated reply 11 true dash
+PASS embedded scripts, 2 simulated players, 100 throttled repeats
+RELAY server 33 true dash
+RELAY client 33 true dash
+RELAY server 44 true dash
+RELAY client 44 true dash
+RELAY server 33 true dash
+RELAY client 33 true dash
+RELAY server 44 false bad arguments
+RELAY client 44 false bad arguments
+PASS two embedded LocalScripts, keyboard, touch, timeout, retry, rejection

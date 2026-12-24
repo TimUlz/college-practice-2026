@@ -1,0 +1,37 @@
+SPAWN 1
+HOST port=7101
+SPAWN 753973950
+REJECT malformed direction
+SHOT 1 hit=true
+REJECT cooldown
+REJECT malformed direction
+MOTION id=1 at=(369.8668, 362.7508)
+MOTION id=753973950 at=(910.1709, 357.3135)
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+CAPTURE 0
+SHOT 753973950 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+WIN 8/8
+FINAL LINK STABLE stage=8 hits=24
+DISCONNECT 753973950
+REMAINING 1

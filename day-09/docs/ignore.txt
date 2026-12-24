@@ -1,0 +1,4 @@
+day-09/.gitignore:2:build/	day-09/build/check
+day-09/.gitignore:13:Saved/	day-09/unreal/Saved/x
+day-09/.gitignore:6:.godot/	day-09/godot/.godot/x
+day-09/.gitignore:5:*.log	day-09/test.log
