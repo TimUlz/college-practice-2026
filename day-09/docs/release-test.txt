@@ -1,0 +1,8 @@
+CAPTURE 0
+FINAL LINK STABLE stage=8 hits=24
+CAPTURE 0
+FINAL LINK STABLE stage=8 hits=24
+REMAINING 1
+REJECT cooldown
+REJECT malformed direction
+PASS

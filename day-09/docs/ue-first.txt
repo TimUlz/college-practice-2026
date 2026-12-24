@@ -1,0 +1,12 @@
+RELAY client RelayPilot_0 hp=60
+RELAY client RelayPilot_1 hp=60
+RELAY receipt accepted=0
+RELAY receipt accepted=1
+RELAY receipt accepted=0
+RELAY client RelayPilot_0 hp=80
+RELAY client RelayPilot_1 hp=80
+RELAY receipt accepted=1
+RELAY client RelayPilot_0 hp=100
+RELAY client RelayPilot_1 hp=100
+RELAY snapshot RelayPilot_0 hp=100 kits=0
+RELAY snapshot RelayPilot_1 hp=100 kits=0

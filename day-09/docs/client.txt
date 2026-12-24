@@ -1,0 +1,31 @@
+JOIN id=753973950
+SPAWN 1
+SPAWN 753973950
+SHOT 1 hit=true
+MOTION id=1 at=(369.8668, 362.7508)
+MOTION id=753973950 at=(906.9563, 356.3706)
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+CAPTURE 0
+SHOT 753973950 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 1 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+SHOT 753973950 hit=true
+FINAL LINK STABLE stage=8 hits=24

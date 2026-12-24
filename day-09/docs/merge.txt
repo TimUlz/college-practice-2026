@@ -1,0 +1,19 @@
+Автослияние day-09/godot/Settings.gd
+КОНФЛИКТ (содержимое): Конфликт слияния в day-09/godot/Settings.gd
+Сбой автоматического слияния; исправьте конфликты, затем зафиксируйте результат.
+100644 530f038c47e9d05a16d60ecdc3a59e11fd5bc4a5 1	day-09/godot/Settings.gd
+100644 d36534226d72939c42e708a2250262b92d7f4d2f 2	day-09/godot/Settings.gd
+100644 b533d659515fcc15c83812af19984b1b66c7895e 3	day-09/godot/Settings.gd
+extends RefCounted
+    <<<<<<< HEAD
+    const PORT=7101
+    ||||||| fd6c645
+    const PORT=7099
+    =======
+    const PORT=7100
+    >>>>>>> main
+Resolution:
+extends RefCounted
+const PORT=7100
+const TEST_PORT=7101
+merge 1438311 parents 35e420d b6a1218
